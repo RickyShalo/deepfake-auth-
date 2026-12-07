@@ -1,0 +1,269 @@
+{
+  "mode": "incumbent",
+  "records": [
+    {
+      "route": "enroll",
+      "detector": "incumbent",
+      "passed": true,
+      "reason": "enrolled",
+      "frames": [
+        {
+          "frame": 1,
+          "size": [
+            640,
+            480
+          ],
+          "score": 0.0947851911187172,
+          "threshold": 0.5,
+          "reason": "accepted"
+        },
+        {
+          "frame": 2,
+          "size": [
+            399,
+            501
+          ],
+          "score": 0.10409050434827805,
+          "threshold": 0.5,
+          "reason": "accepted"
+        },
+        {
+          "frame": 3,
+          "size": [
+            400,
+            400
+          ],
+          "score": 0.15787886083126068,
+          "threshold": 0.5,
+          "reason": "accepted"
+        }
+      ],
+      "direction": null,
+      "fixture": "three repository enrollment photos",
+      "displayed": [
+        "Photo 1: accepted (deepfake score 0.09)",
+        "Photo 2: accepted (deepfake score 0.10)",
+        "Photo 3: accepted (deepfake score 0.16)",
+        "Enrolled study using 3 photos."
+      ]
+    },
+    {
+      "route": "photo",
+      "detector": "incumbent",
+      "passed": true,
+      "reason": "accepted",
+      "frames": [
+        {
+          "size": [
+            640,
+            480
+          ],
+          "score": 0.0947851911187172,
+          "threshold": 0.5,
+          "tilt_degrees": 2.9786710307548083,
+          "cosine": 0.8873758316040039,
+          "reason": "accepted"
+        }
+      ],
+      "direction": null,
+      "fixture": "reused enrollment control",
+      "displayed": [
+        "Accepted: welcome back, study!",
+        "Deepfake score: 0.0948 (limit 0.5)",
+        "Cosine similarity: 0.8874 (need 0.6)"
+      ]
+    },
+    {
+      "route": "photo",
+      "detector": "incumbent",
+      "passed": false,
+      "reason": "synthetic_screen",
+      "frames": [
+        {
+          "size": [
+            1055,
+            669
+          ],
+          "score": 0.5730862021446228,
+          "threshold": 0.5,
+          "tilt_degrees": -1.2477410640586113,
+          "reason": "synthetic_screen"
+        }
+      ],
+      "direction": null,
+      "fixture": "repository probe; person claim unverified",
+      "displayed": [
+        "Rejected: photo looks like a deepfake.",
+        "Deepfake score: 0.5731 (limit 0.5)"
+      ]
+    },
+    {
+      "route": "photo",
+      "detector": "incumbent",
+      "passed": false,
+      "reason": "synthetic_screen",
+      "frames": [
+        {
+          "size": [
+            627,
+            627
+          ],
+          "score": 0.6620643138885498,
+          "threshold": 0.5,
+          "tilt_degrees": -0.15250580595155103,
+          "reason": "synthetic_screen"
+        }
+      ],
+      "direction": null,
+      "fixture": "historical generated demo portrait",
+      "displayed": [
+        "Rejected: photo looks like a deepfake.",
+        "Deepfake score: 0.6621 (limit 0.5)"
+      ]
+    },
+    {
+      "route": "photo",
+      "detector": "incumbent",
+      "passed": false,
+      "reason": "synthetic_screen",
+      "frames": [
+        {
+          "size": [
+            256,
+            256
+          ],
+          "score": 0.541335940361023,
+          "threshold": 0.5,
+          "tilt_degrees": -0.2649752351934877,
+          "reason": "synthetic_screen"
+        }
+      ],
+      "direction": null,
+      "fixture": "StyleGAN fixed sample 1",
+      "displayed": [
+        "Rejected: photo looks like a deepfake.",
+        "Deepfake score: 0.5413 (limit 0.5)"
+      ],
+      "source_sha256": "0008e4b71ecacda0f5df9c15393b245e274f0cbe782c727e44c07b308b52e400"
+    },
+    {
+      "route": "photo",
+      "detector": "incumbent",
+      "passed": false,
+      "reason": "synthetic_screen",
+      "frames": [
+        {
+          "size": [
+            256,
+            256
+          ],
+          "score": 0.6172252893447876,
+          "threshold": 0.5,
+          "tilt_degrees": -0.3503002777325062,
+          "reason": "synthetic_screen"
+        }
+      ],
+      "direction": null,
+      "fixture": "StyleGAN fixed sample 2",
+      "displayed": [
+        "Rejected: photo looks like a deepfake.",
+        "Deepfake score: 0.6172 (limit 0.5)"
+      ],
+      "source_sha256": "001035cbc7845f02a385721ca318eb819e29d8bfb06350dd9a96d7f78188f60e"
+    },
+    {
+      "route": "photo",
+      "detector": "incumbent",
+      "passed": false,
+      "reason": "identity",
+      "frames": [
+        {
+          "size": [
+            256,
+            256
+          ],
+          "score": 0.19936375319957733,
+          "threshold": 0.5,
+          "tilt_degrees": 0.7746253082573487,
+          "cosine": -0.08801896870136261,
+          "reason": "identity"
+        }
+      ],
+      "direction": null,
+      "fixture": "StyleGAN fixed sample 3",
+      "displayed": [
+        "Rejected: face does not match.",
+        "Deepfake score: 0.1994 (limit 0.5)",
+        "Cosine similarity: -0.0880 (need 0.6)"
+      ],
+      "source_sha256": "001f930297f148c8010f8b6022e85390f6fdc48b0cf1e1b1284739b9bffd7eb5"
+    },
+    {
+      "route": "challenge",
+      "detector": "incumbent",
+      "passed": false,
+      "reason": "motion",
+      "frames": [
+        {
+          "size": [
+            640,
+            480
+          ],
+          "score": 0.0947851911187172,
+          "threshold": 0.5,
+          "tilt_degrees": 2.9786710307548083,
+          "cosine": 0.8873758316040039,
+          "reason": "accepted"
+        },
+        {
+          "size": [
+            640,
+            480
+          ],
+          "score": 0.0947851911187172,
+          "threshold": 0.5,
+          "tilt_degrees": 2.9786710307548083,
+          "cosine": 0.8873758316040039,
+          "reason": "accepted"
+        }
+      ],
+      "direction": "left",
+      "fixture": "identical digital frames",
+      "displayed": [
+        "Challenge failed: start upright and tilt in the prompted direction.",
+        "Starting frame \u2014 Deepfake score: 0.0948 (limit 0.5)",
+        "Starting frame \u2014 Cosine similarity: 0.8874 (need 0.6)",
+        "Response frame \u2014 Deepfake score: 0.0948 (limit 0.5)",
+        "Response frame \u2014 Cosine similarity: 0.8874 (need 0.6)",
+        "Head tilt: 3.0\u00b0 to 3.0\u00b0 (change +0.0\u00b0)."
+      ]
+    },
+    {
+      "route": "challenge",
+      "detector": "incumbent",
+      "passed": false,
+      "reason": "invalid_challenge",
+      "frames": [],
+      "direction": "right",
+      "fixture": "changed starting frame",
+      "displayed": [
+        "Starting frame changed. Start a new camera login."
+      ]
+    },
+    {
+      "route": "challenge",
+      "detector": "incumbent",
+      "passed": false,
+      "reason": "invalid_challenge",
+      "frames": [],
+      "direction": "left",
+      "fixture": "expired challenge",
+      "displayed": [
+        "Challenge expired. Start a new camera login."
+      ]
+    }
+  ],
+  "single_use_verified": true,
+  "direction_rule_unit_checks": true,
+  "live_participants": 0
+}

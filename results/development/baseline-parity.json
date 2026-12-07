@@ -1,0 +1,18 @@
+{
+  "whole": {
+    "attempts": 128,
+    "scores": 128,
+    "mean_abs_delta": 5.168902908081908e-07,
+    "max_abs_delta": 3.0887486880404325e-06,
+    "threshold_changes": 0,
+    "coverage_changes": 0
+  },
+  "tight": {
+    "attempts": 128,
+    "scores": 127,
+    "mean_abs_delta": 3.0304472634003045e-07,
+    "max_abs_delta": 2.1955240906423867e-06,
+    "threshold_changes": 0,
+    "coverage_changes": 0
+  }
+}

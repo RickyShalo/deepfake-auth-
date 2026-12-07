@@ -1,6 +1,13 @@
 .venv/
+/.runtime/
 samples/
 __pycache__/
 *.pyc
 .DS_Store
 .env
+
+/results/private-trials/
+/enrollments/*.pt
+/attacks/
+/consent/
+/consent-forms/

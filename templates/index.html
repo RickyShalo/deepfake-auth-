@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Deepfake-Aware Face Login</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <h1>Deepfake-Aware Face Login</h1>
+    <p class="subtitle">{{ detector_label }} screens images. FaceNet compares identity. Research prototype.</p>
+
+    {% if trial_station %}<p><a href="{{ url_for('trial_station') }}">Private trial checklist</a></p>{% endif %}
+    <div class="cards">
+        {% if not (trial_station and request.args.get("kind") == "genuine") %}
+        <div class="card">
+            <h2>Enroll</h2>
+            <p>Upload at least {{ min_photos }} clear photos of your face (one face per photo).</p>
+            <form action="/enroll" method="post" enctype="multipart/form-data">
+                <label>Name</label>
+                <input type="text" name="name" required>
+
+                <label>Photos</label>
+                <input type="file" name="photos" accept="image/*" multiple required>
+
+                <label><input type="checkbox" name="trial" value="genuine"> Record this consented enrollment trial locally</label>
+                <button type="submit">Enroll</button>
+            </form>
+        </div>
+
+        {% endif %}
+        <div class="card">
+            <h2 id="photo-login">Photo login</h2>
+            <p>Upload one photo to check against your enrolled face.</p>
+            <form action="/verify" method="post" enctype="multipart/form-data">
+                <label>Name</label>
+                <input type="text" name="name" required>
+
+                <label>Photo</label>
+                <input type="file" name="photo" accept="image/*" required>
+
+                {% include "trial_kind.html" %}
+                <button type="submit">Login</button>
+            </form>
+        </div>
+    </div>
+    <p><a href="{{ url_for('liveness') }}">Open camera login or a single-frame camera trial</a></p>
+</body>
+</html>

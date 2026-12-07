@@ -1,0 +1,2 @@
+Passed: baseline snapshot, distinct component assignment, 18903 unique validation inputs, 21 candidate files, independently recalculated ROC-AUC and threshold matrices.
+Passed: frozen selection, external provenance/scores/counts/operating points, processing trial coverage.

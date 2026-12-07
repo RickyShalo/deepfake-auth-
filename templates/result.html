@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>{{ title }} Result</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <h1>{{ title }} Result</h1>
+
+    <p>{{ detector_label }} · Research prototype</p>
+    <div class="card {% if success %}success{% else %}failure{% endif %}">
+        <h2>{% if success %}Success{% else %}Failed{% endif %}</h2>
+        <ul>
+            {% for message in messages %}
+                <li>{{ message }}</li>
+            {% endfor %}
+        </ul>
+        {% if trial_id %}<p>Local trial ID <code>{{ trial_id }}</code></p>{% endif %}
+    </div>
+
+    {% if trial_station %}<p><a href="{{ url_for('trial_station') }}">Return to the trial checklist</a></p>{% endif %}
+    <p><a href="/">Back to home</a></p>
+</body>
+</html>

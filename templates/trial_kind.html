@@ -1,0 +1,16 @@
+<label for="trial">Local trial recording</label>
+<select id="trial" name="trial" {{ "required" if trial_station }}>
+    <option value="">Off</option>
+    <option value="genuine" {{ "selected" if trial_station and request.args.get("kind") == "genuine" }}>Genuine participant</option>
+    <option value="print" {{ "selected" if trial_station and request.args.get("kind") == "print" }}>Printed photograph</option>
+    <option value="phone_photo" {{ "selected" if trial_station and request.args.get("kind") == "phone_photo" }}>Phone-displayed photograph</option>
+    <option value="video_replay" {{ "selected" if trial_station and request.args.get("kind") == "video_replay" }}>Prerecorded video</option>
+</select>
+<p>With participant consent, selecting a trial saves its scores and verdict locally.</p>
+
+{% if trial_station %}
+<label for="source_unit">Source or capture session number</label>
+<input type="number" id="source_unit" name="source_unit" min="1" max="99" required value="{{ request.args.get('unit', '1') | int(default=1) }}">
+<p>Reuse this number for the same photo, clip, or live capture session across attempts. Use a new number for a genuinely new source.</p>
+<label><input type="checkbox" id="opt_in" name="opt_in" value="yes" required> I consent to privately recording this attempt’s measurements on this Mac.</label>
+{% endif %}

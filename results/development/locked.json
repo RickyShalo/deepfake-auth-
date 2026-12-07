@@ -1,0 +1,92 @@
+{
+  "candidate": "community-whole-pretrained",
+  "config": {
+    "candidate": "community-whole-pretrained",
+    "alias": "community",
+    "view": "whole",
+    "head": "pretrained",
+    "train_n": 0,
+    "calibration_n": 9452,
+    "calibration": {
+      "slope": 1.2326834434624758,
+      "intercept": -7.896543462631606,
+      "threshold_01": 5.499437332153321,
+      "threshold_05": 1.955057501792908
+    },
+    "comparison": {
+      "n": 9451,
+      "positives": 4482,
+      "auc": 0.9998384001334827,
+      "f1": 0.9943112102621305,
+      "brier": 0.004072302815524564,
+      "ece": 0.0018100388132702987,
+      "raw_brier": 0.03557690752805565,
+      "raw_ece": 0.05068114689732771,
+      "raw_f1": 0.9559466666666666,
+      "fpr_01": 0.010464882270074461,
+      "fnr_01": 0.0029004908522980814,
+      "matrix_01": [
+        [
+          4917,
+          52
+        ],
+        [
+          13,
+          4469
+        ]
+      ],
+      "fpr_05": 0.04648822700744617,
+      "fnr_05": 0.0006693440428380187,
+      "matrix_05": [
+        [
+          4738,
+          231
+        ],
+        [
+          3,
+          4479
+        ]
+      ],
+      "unscored_real": 0,
+      "unscored_fake": 0,
+      "operational_fpr_01": 0.010464882270074461,
+      "operational_fnr_01": 0.0029004908522980814
+    },
+    "head_fit_and_score_seconds": 0.011662541888654232,
+    "profile_mps": {
+      "n": 64,
+      "warmup": 8,
+      "parity_n": 72,
+      "coverage_changes": 0,
+      "decision_changes": 0,
+      "max_abs_logit_delta": 2.765655517578125e-05,
+      "median_ms": 11.576520977541804,
+      "p95_ms": 12.037420563865453,
+      "process_peak_rss_mib": 554.109375,
+      "mps_driver_mib": 154.703125
+    },
+    "profile_cpu": {
+      "n": 64,
+      "warmup": 8,
+      "parity_n": 72,
+      "coverage_changes": 0,
+      "decision_changes": 0,
+      "max_abs_logit_delta": 0.000247955322265625,
+      "median_ms": 42.10497951135039,
+      "p95_ms": 53.27089809579774,
+      "process_peak_rss_mib": 603.671875,
+      "mps_driver_mib": null
+    }
+  },
+  "files": {
+    "results/development/inventory.csv": "694c13f2adb2ae8e5fc82f9f1c569a86c6e6b3ed9b5ea70ac3c18bc376762c94",
+    "results/development/sources.json": "4417a90378ebd497afd215a6ceb5343b9c3710bac970495559f0359e2299b91b",
+    "results/development/candidates/community-whole-pretrained.json": "9c5058923c2a3b023ac5d5bb218f4d6e502511e22e779e5bbfe81926d73386c2",
+    "results/development/candidates/community-whole-pretrained.csv": "195e64f27026568840809d80f0a72fafb7d9fce36b6af53dbabfd74fa66c16b1",
+    "results/development/candidates/baseline-whole-pretrained.json": "ab74675fb5666049a7baf91988a4c3ff865540095aee9f78d207c259acef9aa4",
+    ".runtime/development/community/README.md": "cc11233da63b89fcfc7f315d47b661dcfaa14bf691ad7c63c4fc994ac4077d4d",
+    ".runtime/development/community/config.json": "4b425d089842fecf8f25fc52aa44d09f49607ef89a0e2ff685ced6ec1c70e9b1",
+    ".runtime/development/community/model.safetensors": "275ba982236ddd6afddf7131f8133e89f537574b964cf8fa5825b4956d741692",
+    ".runtime/development/community/preprocessor_config.json": "d5e70eaba99880a52978157cf4e6ee71502fed9479dd7b659854107e131ee8f6"
+  }
+}

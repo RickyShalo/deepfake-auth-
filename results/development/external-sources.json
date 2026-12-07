@@ -1,0 +1,26 @@
+{
+  "guest_and_host_sha256": "62db8102adf337cb69c9bcc1479c41ee52dc23ce013e1e0307964d05249187d8",
+  "archives": [
+    {
+      "record": 10865300,
+      "archive": "Real.tar",
+      "md5": "72379bcecf6382d7999cce59b33dfcdc",
+      "sha256": "3b6de1761202c293be4858d05c9852638ddb35fe5c57c97d7277efe08f3e369a",
+      "source": "real"
+    },
+    {
+      "record": 10865300,
+      "archive": "ADM.tar",
+      "md5": "8a047a474f411d14309932d04ab14c2d",
+      "sha256": "ab425ad95e8474f5c0be1818bd4df3b36fc01cf23f8a5c8d3731aacc25c07ac2",
+      "source": "adm"
+    },
+    {
+      "record": 10865065,
+      "archive": "stable_diffusion_v_2_1_text2img_p0g5.tar",
+      "md5": "55bd322166cfdb3bda9aa05cb5a545aa",
+      "sha256": "04cb426c6d73fb3c4c10fee77742a7bb7d41c89963b6f804240b55a30f92683e",
+      "source": "sd21"
+    }
+  ]
+}

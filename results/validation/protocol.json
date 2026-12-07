@@ -1,0 +1,62 @@
+{
+  "detector_revision": "3a99ae26f52c7ac7c3a53103b6cf3a8b617f7093",
+  "id2label": {
+    "0": "Realism",
+    "1": "Deepfake"
+  },
+  "processor": {
+    "_processor_class": null,
+    "do_convert_rgb": null,
+    "image_processor_type": "ViTImageProcessor",
+    "do_resize": true,
+    "do_rescale": true,
+    "do_normalize": true,
+    "size": {
+      "height": 224,
+      "width": 224
+    },
+    "resample": 2,
+    "rescale_factor": 0.00392156862745098,
+    "image_mean": [
+      0.5,
+      0.5,
+      0.5
+    ],
+    "image_std": [
+      0.5,
+      0.5,
+      0.5
+    ]
+  },
+  "thresholds": {
+    "fake": 0.5,
+    "cosine": 0.6,
+    "confidence": 0.95
+  },
+  "packages": {
+    "torch": "2.2.2",
+    "torchvision": "0.17.2",
+    "transformers": "4.44.2",
+    "facenet-pytorch": "2.6.0",
+    "Pillow": "10.2.0",
+    "numpy": "1.26.4",
+    "scikit-learn": "1.4.2",
+    "pyarrow": "15.0.2"
+  },
+  "processor_device": "cpu",
+  "python": "3.11.17",
+  "platform": "Darwin 25.4.0 arm64",
+  "threads": 4,
+  "enrollment": [
+    "Photo 1: accepted (deepfake score 0.09)",
+    "Photo 2: accepted (deepfake score 0.10)",
+    "Photo 3: accepted (deepfake score 0.16)",
+    "Enrolled study using 3 photos."
+  ],
+  "reused_image_control": [
+    "Accepted: welcome back, study!",
+    "Deepfake score: 0.0948 (limit 0.5)",
+    "Cosine similarity: 0.8874 (need 0.6)"
+  ],
+  "manifest_sha256": "79858d00c71960312e68a766f75b529d43a6b40b03a5a31e6dff3b5e6f37e43a"
+}
