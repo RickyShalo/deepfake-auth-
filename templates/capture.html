@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Capture Test Photos</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <h1>Capture Test Photos</h1>
+    <p class="subtitle">Saves webcam frames into attacks/ for attack_tests.py. The frame is saved unmirrored, the same as the live login sees it.</p>
+
+    <div class="cards">
+        <div class="card">
+            <label>Folder</label>
+            <select id="folder">
+                <option value="genuine">genuine (you, live)</option>
+                <option value="replay">replay (phone playing a video of you)</option>
+                <option value="photo">photo (printed / phone photo of you)</option>
+                <option value="impostor">impostor (someone else)</option>
+            </select>
+
+            <label>File name</label>
+            <select id="name">
+                <option value="straight">straight (look at the camera)</option>
+                <option value="left">left (turned to YOUR left)</option>
+                <option value="right">right (turned to YOUR right)</option>
+                <option value="photo1">photo1</option>
+                <option value="photo2">photo2</option>
+                <option value="photo3">photo3</option>
+            </select>
+
+            <video id="video" autoplay playsinline muted></video>
+            <p id="prompt" class="prompt">Starting camera...</p>
+            <button type="button" id="snap">Capture (3 s timer)</button>
+            <p><a href="/">Back to home</a></p>
+        </div>
+    </div>
+
+    <script>
+        const video = document.getElementById("video");
+        const prompt = document.getElementById("prompt");
+        const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
+
+        navigator.mediaDevices.getUserMedia({ video: true })
+            .then(stream => { video.srcObject = stream; prompt.textContent = "Camera ready."; })
+            .catch(error => { prompt.textContent = "Could not open camera: " + error.message; });
+
+        document.getElementById("snap").onclick = async () => {
+            for (let i = 3; i > 0; i--) {
+                prompt.textContent = `Capturing in ${i}...`;
+                await sleep(1000);
+            }
+
+            const canvas = document.createElement("canvas");
+            canvas.width = video.videoWidth;
+            canvas.height = video.videoHeight;
+            canvas.getContext("2d").drawImage(video, 0, 0);
+
+            const response = await fetch("/capture", {
+                method: "POST",
+                body: new URLSearchParams({
+                    folder: document.getElementById("folder").value,
+                    name: document.getElementById("name").value,
+                    frame: canvas.toDataURL("image/jpeg", 0.95),
+                }),
+            });
+            const result = await response.json();
+            prompt.textContent = response.ok ? "Saved " + result.saved : "Error: " + result.error;
+        };
+    </script>
+</body>
+</html>
