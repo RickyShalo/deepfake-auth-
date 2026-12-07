@@ -2,9 +2,9 @@
 
 **November 30–December 6, 2026 · 15 points**
 
-Deepfake Auth combines face verification, whole-image synthetic-image detection and a randomized camera challenge. The team is Jaedon, Raphael and Michael. The final application is the combined implementation from `7b220c2`. The verification below ran on that implementation with the default roll challenge and original thresholds.
+Deepfake Auth combines face verification, whole-image synthetic-image detection and a randomized camera challenge. The team is Jaedon, Raphael and Michael. The team published the combined implementation on GitHub main on December 6, 2026. Its permanent milestone branch records the submitted application. The verification below ran on that implementation with the default roll challenge and original thresholds.
 
-[GitHub repository](https://github.com/RickyShalo/deepfake-auth-) · [42-second demonstration](../demo/experimental-milestone.mp4) · [Previously published submission branch](https://github.com/RickyShalo/deepfake-auth-/tree/jaedon/functional-prototype)
+[GitHub repository](https://github.com/RickyShalo/deepfake-auth-) · [42-second demonstration](../demo/experimental-milestone.mp4) · [Permanent Functional Prototype milestone](https://github.com/RickyShalo/deepfake-auth-/tree/milestone/functional-prototype)
 
 ## Assignment audit
 
@@ -28,7 +28,7 @@ Deepfake Auth combines face verification, whole-image synthetic-image detection 
 | 28–35 s | An identical-frame challenge rejected for insufficient motion |
 | 35–42 s | External benchmark and JPEG recompression weakness |
 
-The captions reproduce actual Flask responses from authorized digital controls. The video contains no participant footage. Rebuilding it with the final application reproduced the existing GitHub video byte for byte. [Published demonstration at the verified revision](https://github.com/RickyShalo/deepfake-auth-/blob/4c5131c46617d809ab66fe245da5a3d43afb4bb7/demo/experimental-milestone.mp4)
+The captions reproduce actual Flask responses from authorized digital controls. The video contains no participant footage. Rebuilding it with the final application reproduced the existing GitHub video byte for byte. [Published demonstration at the verified revision](https://github.com/RickyShalo/deepfake-auth-/blob/d021122b29f5598d31155198814f1f610155a478/demo/experimental-milestone.mp4)
 
 ## Models, fixed decisions and limits
 
@@ -43,7 +43,7 @@ On the full official test split the detector found 9,964/10,000 synthetic images
 
 ## Handoff and remaining tasks
 
-- Publish the reviewed combined revision after owner approval. Supply an immutable GitHub commit link with the demo in the course submission. Until publication, the existing submission branch points to the preceding milestone.
-- Complete and verify the applicable signed consent documentation, confirm the instructor accepts the timing and form, and deliver signed forms and the private primary-results brief only through the approved course channel. A recording checkbox records an operator choice, not a signature.
+- Use the [published milestone revision](https://github.com/RickyShalo/deepfake-auth-/commit/d021122b29f5598d31155198814f1f610155a478) and its demonstration link for the course submission.
+- Confirm the instructor’s requirements for retrospective consent and deliver the applicable forms and primary results through the approved private course channel. A recording checkbox records an operator choice, not a signature.
 - Confirm the scope of any earlier teammate webcam testing. The original benchmark and later dataset analyses recruited no new participants. Verify the source and permissions for existing photographs before any wider use.
 - Comparative physical yaw and pair-check trials, dedicated spoof detection, compression robustness, calibration on separate development data and independent adversarial evaluation remain open. A real-browser mobile, keyboard and screen-reader pass is also pending. [Remaining research](LIMITATIONS.md)

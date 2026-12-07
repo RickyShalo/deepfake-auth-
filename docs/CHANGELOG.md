@@ -1,6 +1,12 @@
 # Changelog
 
+## December 7, 2026
+
+- Documented the verified Apple Silicon wheelhouse, model acquisition and first-time offline installation. [Installation](../README.md#first-time-setup-on-apple-silicon)
+
 ## December 6, 2026
+
+- Published the combined Functional Prototype on GitHub main and preserved its [permanent assignment revision](https://github.com/RickyShalo/deepfake-auth-/commit/d021122b29f5598d31155198814f1f610155a478).
 
 - Finalized the combined Functional Prototype for the assignment. Reproduced both detector configurations and the six-scene demonstration, audited the rubric and prepared a separate private instructor brief. [Submission audit](SUBMISSION.md)
 
