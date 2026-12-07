@@ -128,6 +128,8 @@ print("Both models ready!")
 
     print("\nSetup completed successfully!")
     print("Add enroll.png and probe.png to samples/")
+    print(f"Web app: {PYTHON} app.py  (then open http://127.0.0.1:5000)")
+    print(f"Attack tests: {PYTHON} attack_tests.py --user <name>")
     print(f"Run: {PYTHON} test_models.py")
 
 

@@ -1,13 +1,27 @@
 
-from flask import Flask, render_template, request
+import base64
+import io
+
+from flask import Flask, jsonify, render_template, request
 from PIL import Image, UnidentifiedImageError
 
 from enroll import MIN_PHOTOS, enroll_user
+from liveness import new_challenge, verify_live
 from verify import verify_user
 
 
 app = Flask(__name__)
 app.config["MAX_CONTENT_LENGTH"] = 20 * 1024 * 1024  # 20 MB upload limit
+# Webcam frames are sent as text fields, which Flask caps at 500 KB by default
+app.config["MAX_FORM_MEMORY_SIZE"] = 20 * 1024 * 1024
+
+
+def decode_frame(data_url):
+    # Webcam frames arrive as "data:image/jpeg;base64,...."
+    if not data_url or "," not in data_url:
+        raise ValueError("missing webcam frame")
+
+    return Image.open(io.BytesIO(base64.b64decode(data_url.split(",", 1)[1])))
 
 
 @app.route("/")
@@ -35,6 +49,8 @@ def enroll():
 
 @app.route("/verify", methods=["POST"])
 def verify():
+    # Single-photo login (no liveness). Kept so we can run the Level 1
+    # photo attack against it and compare with the live login.
     name = request.form.get("name", "")
     file = request.files.get("photo")
 
@@ -50,7 +66,34 @@ def verify():
         success, messages = False, [f"Error: {error}"]
 
     return render_template(
-        "result.html", title="Login", success=success, messages=messages
+        "result.html", title="Photo Login", success=success, messages=messages
+    )
+
+
+@app.route("/challenge", methods=["POST"])
+def challenge():
+    try:
+        return jsonify(new_challenge(request.form.get("name", "")))
+    except ValueError as error:
+        return jsonify({"error": str(error)}), 400
+
+
+@app.route("/verify_live", methods=["POST"])
+def verify_live_route():
+    name = request.form.get("name", "")
+    token = request.form.get("token", "")
+
+    try:
+        straight = decode_frame(request.form.get("straight"))
+        turned = decode_frame(request.form.get("turned"))
+        success, messages, _ = verify_live(name, token, straight, turned)
+    except UnidentifiedImageError:
+        success, messages = False, ["Error: webcam frame is not an image."]
+    except (ValueError, OSError) as error:
+        success, messages = False, [f"Error: {error}"]
+
+    return render_template(
+        "result.html", title="Live Login", success=success, messages=messages
     )
 
 

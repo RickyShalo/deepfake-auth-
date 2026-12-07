@@ -4,3 +4,7 @@ __pycache__/
 *.pyc
 .DS_Store
 .env
+attacks/
+datasets/
+enrollments/*.pt
+!enrollments/boogie2988.pt
