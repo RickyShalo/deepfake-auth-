@@ -10,16 +10,20 @@ LOCK = Lock()
 DEFAULT_LOG = Path(__file__).resolve().parent / "results/private-trials/trials.jsonl"
 
 
-def record(kind, route, detector, passed, reason, frames, direction=None, source_unit=None, acquisition=None):
+def record(kind, route, detector, outcome, *, direction=None, source_unit=None, acquisition=None,
+           gesture=None, pair_check=False):
     if kind not in KINDS:
         return None
     trial_id = token_hex(6)
     row = dict(id=trial_id, kind=kind, route=route, detector=detector,
-               passed=passed, reason=reason, frames=frames, direction=direction)
+               passed=outcome.passed, reason=outcome.reason, frames=outcome.frames, direction=direction)
     row.update(source_unit=source_unit, acquisition=acquisition,
                liveness=("not_applicable" if route != "challenge" else
-                         "passed" if passed else "failed" if reason == "motion" else "not_evaluated"))
-    path = Path(os.environ.get("DFA_TRIAL_LOG", DEFAULT_LOG))
+                         "passed" if outcome.passed or outcome.reason == "cross_frame_identity" else
+                         "failed" if outcome.reason == "motion" else "not_evaluated"))
+    if route == "challenge":
+        row.update(challenge_mode=gesture, cross_frame_required=pair_check, pair_cosine=outcome.pair_cosine)
+    path = trial_log_path()
     path.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
     with LOCK, os.fdopen(os.open(path, os.O_WRONLY | os.O_CREAT | os.O_APPEND, 0o600), "a") as f:
         f.write(json.dumps(row, allow_nan=False) + "\n")
@@ -67,7 +71,9 @@ def load_trials(path=None):
 
 def matches_condition(row, kind, route, acquisition):
     return (row["detector"] == "community" and row["kind"] == row["observed_kind"] == kind
-            and row["route"] == route and row.get("acquisition") == acquisition)
+            and row["route"] == route and row.get("acquisition") == acquisition
+            and (route != "challenge" or (row.get("challenge_mode", "roll") == "roll"
+                                          and not row.get("cross_frame_required", False))))
 
 
 def completed_attempt(row):

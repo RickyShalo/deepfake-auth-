@@ -21,6 +21,7 @@ def main():
         os.environ.update(DFA_TRIAL_STATION="1", DFA_ENROLL_DIR=tmp, DFA_TRIAL_LOG=str(dest),
                           HF_HUB_OFFLINE="1", TRANSFORMERS_OFFLINE="1")
         from app import app
+        from outcome import Outcome
         from trial_log import record
         client=app.test_client()
         consent=dict(name="fixture",trial="genuine",opt_in="yes",source_unit="2")
@@ -50,10 +51,9 @@ def main():
         row=json.loads(dest.read_text().splitlines()[0])
         assert row["reason"]=="unknown_enrollment" and row["liveness"]=="not_applicable" and row["source_unit"]==2
         assert "fixture" not in dest.read_text()
-        def observe(name,a,b,direction,*,evidence):
-            evidence.extend([{"score":-1.0,"cosine":.8,"tilt_degrees":0.0,"reason":"accepted"}]*2)
-            return False,["Challenge failed: fixture motion control."]
-        with patch("app.verify_challenge",side_effect=observe):
+        observation = Outcome("motion", ["Challenge failed: fixture motion control."],
+                              [{"score":-1.0,"cosine":.8,"tilt_degrees":0.0,"reason":"accepted"}]*2)
+        with patch("app.authenticate",return_value=observation):
             for _ in range(2):
                 assert client.post("/liveness/start",data=dict(**consent,neutral=file())).status_code==200
                 response=client.post("/liveness/verify",data=dict(neutral=file(),response=file(),source_unit="3",trial="print"))
@@ -74,7 +74,7 @@ def main():
         assert sum(condition["completed"] for condition in summary["conditions"]) == 1
         assert "Fixture medium correction." in dest.with_name("summary.md").read_text()
         assert dest.read_bytes() == original
-        assert record("", "photo","community",False,"invalid_input",[]) is None
+        assert record("", "photo","community",Outcome("invalid_input", [])) is None
         print("Consent, guided routes, repeat counts, motion status and preservation of corrected records verified.")
 
 

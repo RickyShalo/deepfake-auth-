@@ -1,10 +1,13 @@
-<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Private trial checklist</title><link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}"></head>
-<body><h1>Private trial checklist</h1>
+{% extends "base.html" %}
+{% block title %}Private trial checklist{% endblock %}
+{% block content %}
+<h1>Private trial checklist</h1>
+{% if gesture != 'roll' or pair_check %}<p>The station is using a research challenge setting. Live attempts in this mode are recorded separately from the default roll checklist.</p>{% endif %}
 <p>Use your existing enrolled alias. Open each check, confirm the source number and tick the local recording box. Return here after the result to see which checks have recorded attempts.</p>
 <p>Use a fresh photo for genuine photo login. For the other checks, use the camera with the indicated consenting subject or medium and follow the on-screen prompts. Keep the first result even if the app rejects a genuine attempt or accepts a presentation.</p>
 <ol>{% for step in steps %}<li style="margin: .8em 0">
 {% if step.acquisition == 'upload' %}<a href="{{ url_for('index', kind=step.kind, unit=step.unit, _anchor='photo-login') }}">{{ step.title }}</a>
 {% else %}<a href="{{ url_for('liveness', kind=step.kind, mode=step.route, unit=step.unit) }}">{{ step.title }}</a>{% endif %}
  — {{ step.completed }} recorded / {{ step.target }} requested{% if step.unavailable and step.completed < step.target %} · {{ step.unavailable }}{% endif %}</li>{% endfor %}</ol>
-<p>Two challenges using the same live setup are repeated measurements. If the print and phone show the same original photo, use the same source number for both. Each two-frame challenge gives one authentication outcome.</p></body></html>
+<p>Two challenges using the same live setup are repeated measurements. If the print and phone show the same original photo, use the same source number for both. Each two-frame challenge gives one authentication outcome.</p>
+{% endblock %}

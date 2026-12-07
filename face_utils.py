@@ -1,5 +1,5 @@
 
-from math import atan2, degrees
+from math import atan2, degrees, hypot, isfinite
 from pathlib import Path
 import os
 import json
@@ -36,7 +36,7 @@ def __getattr__(name):
     raise AttributeError(name)
 
 
-def analyze_face(image):
+def face_observation(image, *, yaw=False):
     # Same steps as test_models.py:
     # face tensor for FaceNet, cropped face for the detector
     image = image.convert("RGB")
@@ -61,7 +61,28 @@ def analyze_face(image):
 
     left_eye, right_eye = landmarks[0][:2]
     dx, dy = right_eye - left_eye
-    return face, cropped, degrees(atan2(dy, dx))
+    angle = degrees(atan2(dy, dx))
+    if not isfinite(angle):
+        raise ValueError("could not measure eye landmarks")
+    return face, cropped, angle, head_yaw(landmarks[0]) if yaw else None
+
+
+def head_yaw(points):
+    # Positive displacement in the raw image corresponds to the subject's left.
+    left, right, nose = points[:3]
+    distance = hypot(float(right[0] - left[0]), float(right[1] - left[1]))
+    if not isfinite(distance) or distance < 1:
+        raise ValueError("eye spacing is too small to measure a head turn")
+    value = (float(nose[0]) - (float(left[0]) + float(right[0])) / 2) / distance
+    if not isfinite(value):
+        raise ValueError("could not measure a head turn")
+    return value
+
+
+def analyze_face(image):
+    # Historical evaluators consume the original three-value interface.
+    face, cropped, roll, _ = face_observation(image)
+    return face, cropped, roll
 
 
 def preprocess(image):

@@ -40,3 +40,7 @@ Run `.venv/bin/python research/milestone/physical_summary.py` to generate the pr
 3. Run the known synthetic control in `.runtime/milestone/demo/stylegan-1.jpg` against that alias. The reproducible functional check prepares the private fixture. The original demo portrait separately exercises an identity rejection.
 4. Run the live challenge. Show its issued direction, result and stage measurements. Only use participant media in a recording with permission.
 5. Summarize observed physical outcomes, the external false-positive rate and compression sensitivity. Identify any outstanding trial. The [42-second experimental demonstration](../demo/experimental-milestone.mp4) presents actual responses from an isolated Flask run with repository fixtures. The older 21-second video demonstrates the incumbent milestone.
+
+## Comparing challenge configurations
+
+The assignment checklist counts default roll with pair consistency off. Use separate, consented research runs for yaw or the additional pair check. The private ledger includes gesture, yaw where measured, optional pair cosine, source unit and gate outcome. Legacy rows retain their original meaning. Record the actual medium, distinguish repeated attempts from new sources, and keep participant identifiers, photos, templates, trial rows and signed forms outside Git. [Paired physical study still needed](INTEGRATION.md#remaining-evidence)

@@ -51,8 +51,8 @@ def main():
         lines.append(f"| {unit} | {descriptions} |")
     lines += ["", "## Attempt ledger", "",
               "The selected label is retained alongside the operator’s confirmed medium when available. Supplemental observations with a corrected label retain the measured outcome and have no assigned source for their actual medium. Each challenge has one authentication outcome. A dash indicates an unavailable value.", "",
-              "| Local ID | Selected label / route / acquisition | Confirmed medium | Entered unit | Observation | Raw logits | Cosines | Roll angles (°) | Prompt | Motion gate | Outcome | Reason |",
-              "|---|---|---|---:|---|---|---|---|---|---|---|---|"]
+              "| Local ID | Selected label / route / acquisition | Confirmed medium | Entered unit | Observation | Detector scores | Cosines | Roll angles (°) | Gesture | Yaw | Pair cosine | Prompt | Motion gate | Outcome | Reason |",
+              "|---|---|---|---:|---|---|---|---|---|---|---|---|---|---|---|"]
     seen = set()
     notes = []
     for r in rows:
@@ -71,7 +71,11 @@ def main():
         def numbers(key, digits):
             return " / ".join(f"{f[key]:.{digits}f}" if key in f else "—" for f in r["frames"]) or "—"
         confirmed = r["observed_kind"] if r["medium_note"] else "as labeled"
-        lines.append(f"| {r['id']} | {r['kind']} / {r['route']} / {r.get('acquisition') or '—'} | {confirmed} | {key[-1] or '—'} | {group} | {numbers('score',6)} | {numbers('cosine',4)} | {numbers('tilt_degrees',1)} | {r.get('direction') or '—'} | {r.get('liveness','unclassified')} | {'accepted' if r['passed'] else 'rejected'} | {r['reason']} |")
+        gesture = r.get("challenge_mode", "roll") if r["route"] == "challenge" else "—"
+        pair = f"{r['pair_cosine']:.4f}" if r.get("pair_cosine") is not None else "—"
+        if r.get("cross_frame_required"):
+            gesture += " + pair"
+        lines.append(f"| {r['id']} | {r['kind']} / {r['route']} / {r.get('acquisition') or '—'} | {confirmed} | {key[-1] or '—'} | {group} | {numbers('score',6)} | {numbers('cosine',4)} | {numbers('tilt_degrees',1)} | {gesture} | {numbers('yaw',3)} | {pair} | {r.get('direction') or '—'} | {r.get('liveness','unclassified')} | {'accepted' if r['passed'] else 'rejected'} | {r['reason']} |")
     if notes:
         lines += ["", "## Operator confirmations and corrections", ""] + notes
     report = dict(conditions=summaries, distinct_source_units=len(source_conditions), source_conditions=source_conditions,

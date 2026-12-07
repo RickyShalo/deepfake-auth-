@@ -6,12 +6,12 @@ from zipfile import ZipFile, ZIP_DEFLATED
 
 ROOT=Path(__file__).resolve().parents[2]
 OUT=ROOT/".runtime/milestone/owner-review"
-APP=["README.md",".gitignore","app.py","detector_runtime.py","trial_log.py","enroll.py","face_utils.py","verify.py","requirements.txt",
-     "templates/index.html","templates/liveness.html","templates/result.html","templates/trial_kind.html","templates/trials.html","statics/liveness.js","statics/style.css"]
+APP=["README.md",".gitignore","app.py","outcome.py","detector_runtime.py","trial_log.py","enroll.py","face_utils.py","verify.py","requirements.txt",
+     "templates/base.html","templates/index.html","templates/liveness.html","templates/result.html","templates/trial_kind.html","templates/trials.html","statics/liveness.js","statics/style.css"]
 EVIDENCE=["functional-community.json","functional-incumbent.json","preserved.json","integration-parity.json","verification.txt","model-citations.json"]
 ROBUST=["protocol.json","paired.csv","detector-metrics.csv","score-shifts.csv","gate-results.csv","detector-curves.png","gates-curves.png"]
 PUBLIC_DOCS=("ARCHITECTURE CHANGELOG DATASETS DETECTOR_DEVELOPMENT DETECTOR_RESULTS LIMITATIONS "
-             "METHODOLOGY MILESTONE MODELS PHYSICAL_TRIALS RESULTS ROBUSTNESS SECURITY SUBMISSION IMPLEMENTATION_COMPARISON references").split()
+             "METHODOLOGY MILESTONE MODELS PHYSICAL_TRIALS RESULTS ROBUSTNESS SECURITY SUBMISSION IMPLEMENTATION_COMPARISON INTEGRATION_PLAN INTEGRATION references").split()
 
 
 def main():
@@ -28,6 +28,8 @@ def main():
     files.update(ROOT/"results/comparison"/name for name in ("development-pairs.csv","metrics.json",
                  "photo-gates.csv","runtime-prototype.json","runtime-main.json","external-pairs.csv",
                  "official-pairs.csv","heldout-metrics.json","paired-corruptions.png"))
+    files.update(ROOT/"research/integration"/name for name in ("test_transactions.py", "check_decisions.py"))
+    files.update(ROOT/"results/integration"/name for name in ("decision-parity.json", "processor-parity.json"))
     files.add(ROOT/"research/milestone/incumbent-source.zip")
     root_scripts = ("acquire_dataset.py", "evaluate.py", "prepare_manifest.py", "reproduce_original.py", "summarize.py")
     files.update(ROOT/"research"/name for name in root_scripts)

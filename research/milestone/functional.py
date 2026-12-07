@@ -1,4 +1,5 @@
 """Exercise normal Flask routes on reproducible, explicitly digital controls."""
+import argparse
 import csv
 import hashlib
 import io
@@ -34,6 +35,9 @@ class Messages(HTMLParser):
 
 
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--output", type=Path, help="write the new run here instead of the historical results path")
+    output = parser.parse_args().output
     with tempfile.TemporaryDirectory() as work:
         os.environ["DFA_ENROLL_DIR"] = work
         log = Path(work)/"log.jsonl"
@@ -101,7 +105,7 @@ def main():
             assert collect("expired challenge",finish(first))["reason"]=="invalid_challenge"
         assert tilt_matches(0,-13,"left") and tilt_matches(0,13,"right") and not tilt_matches(0,0,"left")
         assert client.get("/").status_code==client.get("/liveness").status_code==200
-        out=ROOT/f"results/milestone/functional-{detector}.json"
+        out=output or ROOT/f"results/milestone/functional-{detector}.json"
         out.write_text(json.dumps(dict(mode=detector,records=records,single_use_verified=True,
              direction_rule_unit_checks=True,live_participants=0),indent=2)+"\n")
         for row in records:

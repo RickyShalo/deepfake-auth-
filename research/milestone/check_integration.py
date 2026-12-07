@@ -1,5 +1,6 @@
 """Check the actual runtime against the archived research preprocessing and locked logits."""
 from pathlib import Path
+import argparse
 import hashlib
 import io
 import json
@@ -18,6 +19,9 @@ from features import transform
 
 
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--output", type=Path, default=ROOT/"results/milestone/integration-parity.json")
+    output = parser.parse_args().output
     torch.set_num_threads(4)
     processor,_,device=community_model()
     spec=json.loads((ROOT/".runtime/development/community/preprocessor_config.json").read_text())
@@ -46,7 +50,7 @@ def main():
     assert max(pixels)<1e-5 and max(deltas)<.002 and changes==0
     evidence=dict(device=device,locked_score_comparisons=len(deltas),decision_changes=changes,max_raw_logit_difference=max(deltas),
                   processor_cases=len(pixels),max_normalized_pixel_difference=max(pixels))
-    (ROOT/"results/milestone/integration-parity.json").write_text(json.dumps(evidence,indent=2)+"\n")
+    output.write_text(json.dumps(evidence,indent=2)+"\n")
     print(evidence)
 
 

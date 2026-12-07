@@ -1,139 +1,56 @@
-
+"""Install from the existing wheel cache and verify the selected local model files."""
+import argparse
 import os
-import platform
+from importlib.metadata import version
+from pathlib import Path
 import shutil
 import subprocess
 import sys
-import tempfile
-import urllib.request
-from pathlib import Path
-
+from tempfile import TemporaryDirectory
 
 ROOT = Path(__file__).resolve().parent
-SYSTEM = platform.system()
-VENV = ROOT / ".venv"
-
-if SYSTEM == "Windows":
-    PYTHON = VENV / "Scripts" / "python.exe"
-    UV_NAME = "uv.exe"
-else:
-    PYTHON = VENV / "bin" / "python"
-    UV_NAME = "uv"
 
 
-def run(*args):
-    subprocess.run(args, cwd=ROOT, check=True)
-
-
-def get_uv():
-    # Use an existing uv installation when available
-    paths = [
-        shutil.which("uv"),
-        Path.home() / ".local" / "bin" / UV_NAME,
-        Path.home() / ".cargo" / "bin" / UV_NAME,
-    ]
-
-    for path in paths:
-        if path and Path(path).is_file():
-            return str(path)
-
-    print("Installing uv...")
-
-    # Download the official installer for this operating system
-    if SYSTEM == "Windows":
-        url = "https://astral.sh/uv/install.ps1"
-        suffix = ".ps1"
-    else:
-        url = "https://astral.sh/uv/install.sh"
-        suffix = ".sh"
-
-    with tempfile.TemporaryDirectory() as directory:
-        installer = Path(directory) / f"install{suffix}"
-
-        urllib.request.urlretrieve(url, installer)
-
-        if SYSTEM == "Windows":
-            run(
-                "powershell.exe",
-                "-NoProfile",
-                "-ExecutionPolicy", "Bypass",
-                "-File", str(installer),
-            )
-        else:
-            run("sh", str(installer))
-
-    # Find uv after installation
-    paths = [
-        shutil.which("uv"),
-        Path.home() / ".local" / "bin" / UV_NAME,
-        Path.home() / ".cargo" / "bin" / UV_NAME,
-    ]
-
-    for path in paths:
-        if path and Path(path).is_file():
-            return str(path)
-
-    raise RuntimeError("Could not locate uv after installation.")
+def check():
+    if sys.version_info[:2] != (3, 11):
+        raise ValueError("Run the check with the project's Python 3.11 interpreter.")
+    for pin in (ROOT / "requirements.txt").read_text().splitlines():
+        name, expected = pin.split("==")
+        if version(name) != expected:
+            raise ValueError(f"Install the pinned version of {name} from the local cache.")
+    os.environ.update(HF_HUB_OFFLINE="1", TRANSFORMERS_OFFLINE="1")
+    with TemporaryDirectory() as scratch:
+        os.environ["DFA_ENROLL_DIR"] = scratch
+        import face_utils  # Verifies MTCNN and FaceNet files before construction.
+        from detector_runtime import community_model, incumbent_pipeline, selected_detector
+        detector = selected_detector()
+        (community_model if detector == "community" else incumbent_pipeline)()
+    print(f"Python 3.11, pinned dependencies, MTCNN, FaceNet and {detector} are ready offline.")
 
 
 def main():
-    if SYSTEM not in ("Windows", "Darwin", "Linux"):
-        raise RuntimeError(f"Unsupported operating system: {SYSTEM}")
-
-    print(f"Detected operating system: {SYSTEM}")
-
-    # 1. Find or install uv
-    uv = get_uv()
-
-    # 2. Install compatible Python
-    print("\nInstalling Python 3.11...")
-    run(uv, "python", "install", "3.11")
-
-    # 3. Create virtual environment
-    print("\nCreating virtual environment...")
-    run(uv, "venv", "--python", "3.11", str(VENV))
-
-    # 4. Install dependencies
-    print("\nInstalling dependencies...")
-    run(
-        uv, "pip", "install",
-        "--python", str(PYTHON),
-        "-r", str(ROOT / "requirements.txt"),
-    )
-
-    # 5. Download pretrained models
-    print("\nDownloading pretrained models...")
-
-    model_code = """
-from facenet_pytorch import InceptionResnetV1
-from transformers import pipeline
-
-print("Loading FaceNet...", flush=True)
-InceptionResnetV1(pretrained="vggface2").eval()
-
-print("Loading Deepfake Detector...", flush=True)
-pipeline(
-    "image-classification",
-    model="prithivMLmods/Deep-Fake-Detector-v2-Model",
-    device=-1,
-)
-
-print("Both models ready!")
-"""
-
-    run(str(PYTHON), "-c", model_code)
-
-    # 6. Prepare sample directory
-    (ROOT / "samples").mkdir(exist_ok=True)
-
-    print("\nSetup completed successfully!")
-    print("Add enroll.png and probe.png to samples/")
-    print(f"Run: {PYTHON} test_models.py")
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--check", action="store_true", help="check the current interpreter and model cache only")
+    if parser.parse_args().check:
+        check()
+        return
+    uv = shutil.which("uv")
+    if not uv:
+        raise ValueError("Provide a local uv executable and Python 3.11. See docs/MODELS.md.")
+    env = ROOT / ".venv"
+    python = env / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
+    if not env.exists():
+        subprocess.run([uv, "venv", "--offline", "--no-python-downloads", "--python", "3.11", str(env)], check=True)
+    if not python.is_file():
+        raise ValueError("Existing .venv has no Python interpreter. Select a valid local environment.")
+    subprocess.run([str(python), "-c", "import sys; sys.exit(sys.version_info[:2] != (3, 11))"], check=True)
+    subprocess.run([uv, "pip", "install", "--offline", "--no-python-downloads", "--only-binary", ":all:",
+                    "--python", str(python), "-r", str(ROOT / "requirements.txt")], check=True)
+    subprocess.run([str(python), str(Path(__file__).resolve()), "--check"], check=True)
 
 
 if __name__ == "__main__":
     try:
         main()
-    except (subprocess.CalledProcessError, OSError, RuntimeError) as error:
-        print(f"\nSetup failed: {error}", file=sys.stderr)
-        sys.exit(1)
+    except (ImportError, LookupError, ValueError, OSError, RuntimeError, subprocess.CalledProcessError) as error:
+        sys.exit(f"Offline setup failed: {error}")

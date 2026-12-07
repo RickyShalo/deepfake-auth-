@@ -7,7 +7,7 @@ __pycache__/
 .env
 
 /results/private-trials/
-/enrollments/*.pt
+/enrollments/
 /attacks/
 /consent/
 /consent-forms/
