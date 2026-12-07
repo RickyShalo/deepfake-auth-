@@ -38,7 +38,7 @@ Open http://127.0.0.1:5000
   2. the first frame is looking straight (|yaw| ≤ 0.15)
   3. the head turned the **requested** direction (yaw change ≥ 0.25)
   4. both frames show the same person (cosine ≥ 0.5)
-  5. neither frame is flagged as a deepfake (score < 0.5)
+  5. neither frame is flagged as a deepfake (score < 0.7)
   6. the face matches the enrolled template (cosine ≥ 0.6)
 - **Photo Login (testing only):** one uploaded photo with no liveness check. We kept it so we can compare attacks with and without liveness.
 
@@ -77,7 +77,9 @@ The script also runs a digital photo-attack simulation (perspective tilt, blur, 
 
 ## Thresholds
 
-The thresholds are in `face_utils.py` and `liveness.py`. They are starting values and still need tuning. The benchmark showed a 55% false-positive rate for the detector at 0.5, so some real users may be flagged.
+The thresholds are in `face_utils.py` and `liveness.py`. They are starting values and still need tuning.
+
+The deepfake threshold was raised from 0.5 to 0.7. At 0.5 the detector flagged real faces: our 1,000-image benchmark showed a 55% false-positive rate. The tradeoff is that some deepfakes scoring between 0.5 and 0.7 now get through.
 
 ## References
 
