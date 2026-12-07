@@ -2,6 +2,8 @@
 
 ## December 6, 2026
 
+- Finalized the combined Functional Prototype for the assignment. Reproduced both detector configurations and the six-scene demonstration, audited the rubric and prepared a separate private instructor brief. [Submission audit](SUBMISSION.md)
+
 - Integrated live-first navigation, accessible native camera controls, one transaction-scoped template read and a shared verification outcome on a separate local branch. Added optional yaw and cross-frame research settings and verified default score parity. [Implementation and test record](INTEGRATION.md)
 
 - Published the reviewed functional prototype to its own branch. Preserved the team’s main and the complete local implementation separately, then compared both fixed configurations. [Assignment and measurements](IMPLEMENTATION_COMPARISON.md)

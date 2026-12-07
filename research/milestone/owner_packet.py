@@ -8,7 +8,7 @@ ROOT=Path(__file__).resolve().parents[2]
 OUT=ROOT/".runtime/milestone/owner-review"
 APP=["README.md",".gitignore","app.py","outcome.py","detector_runtime.py","trial_log.py","enroll.py","face_utils.py","verify.py","requirements.txt",
      "templates/base.html","templates/index.html","templates/liveness.html","templates/result.html","templates/trial_kind.html","templates/trials.html","statics/liveness.js","statics/style.css"]
-EVIDENCE=["functional-community.json","functional-incumbent.json","preserved.json","integration-parity.json","verification.txt","model-citations.json"]
+EVIDENCE=["final-verification.json","functional-community.json","functional-incumbent.json","preserved.json","integration-parity.json","verification.txt","model-citations.json"]
 ROBUST=["protocol.json","paired.csv","detector-metrics.csv","score-shifts.csv","gate-results.csv","detector-curves.png","gates-curves.png"]
 PUBLIC_DOCS=("ARCHITECTURE CHANGELOG DATASETS DETECTOR_DEVELOPMENT DETECTOR_RESULTS LIMITATIONS "
              "METHODOLOGY MILESTONE MODELS PHYSICAL_TRIALS RESULTS ROBUSTNESS SECURITY SUBMISSION IMPLEMENTATION_COMPARISON INTEGRATION_PLAN INTEGRATION references").split()
