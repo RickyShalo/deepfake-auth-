@@ -1,6 +1,6 @@
 
 from math import atan2, degrees, hypot, isfinite
-from pathlib import Path
+from pathlib import Path, PureWindowsPath
 import os
 import json
 from importlib.util import find_spec
@@ -21,7 +21,7 @@ FACE_CONFIDENCE = 0.95 # MTCNN detections below this are ignored
 
 # Load both pretrained models once so every request can reuse them
 print("Loading FaceNet...", flush=True)
-expected_weights = json.loads((ROOT / "results/validation/weights.json").read_text())
+expected_weights = json.loads((ROOT / "results/validation/weights.json").read_text(encoding="utf-8"))
 for filename in ("pnet.pt", "rnet.pt", "onet.pt"):
     verify_digest(Path(find_spec("facenet_pytorch").origin).parent / "data" / filename, expected_weights[filename])
 checkpoint = Path(torch.hub.get_dir()).parent / "checkpoints" / "20180402-114759-vggface2.pt"
@@ -106,5 +106,8 @@ def clean_name(name):
 
     if not name.isalnum():
         raise ValueError("name can only use letters and numbers")
+
+    if os.name == "nt" and PureWindowsPath(f"{name}.pt").is_reserved():
+        raise ValueError("choose a name that is available as a Windows filename")
 
     return name

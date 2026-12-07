@@ -2,6 +2,8 @@
 
 Deepfake Auth is a local Flask research prototype for face login. Community Forensics screens the whole image, MTCNN locates the face, and FaceNet compares it with the enrolled template. Live login adds a randomized head-tilt challenge. Original project by Jaedon, Raphael and Michael. [Functional Prototype submission and model citations](docs/SUBMISSION.md) · [42-second demo](demo/experimental-milestone.mp4)
 
+For CPU, Metal and CUDA installation options, tested platforms, offline kit manifests and the Windows VM trial procedure, see the [platform guide](docs/PLATFORMS.md).
+
 ## First-time setup on Apple Silicon
 
 Start in a fresh checkout with native ARM64 CPython 3.11, uv, and a project-only Lima guest for downloads. The wheel set targets macOS 14 or later. The independent audit ran on macOS 26.4. It started with empty caches. The host also uses the standard macOS OpenSSH and `shasum` tools. [Set up the isolated guest](docs/MODELS.md#isolated-download-guest)

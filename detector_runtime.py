@@ -12,7 +12,7 @@ from huggingface_hub import snapshot_download
 from transformers import AutoModelForImageClassification, CLIPImageProcessor, pipeline
 
 ROOT = Path(__file__).resolve().parent
-LOCK = json.loads((ROOT / "results/development/locked.json").read_text())
+LOCK = json.loads((ROOT / "results/development/locked.json").read_text(encoding="utf-8"))
 MODEL_DIR = ROOT / ".runtime/development/community"
 INCUMBENT_REVISION = "3a99ae26f52c7ac7c3a53103b6cf3a8b617f7093"
 THRESHOLD = LOCK["config"]["calibration"]["threshold_01"]
@@ -39,25 +39,39 @@ def verify_digest(path, expected):
 def incumbent_pipeline():
     folder = Path(snapshot_download("prithivMLmods/Deep-Fake-Detector-v2-Model",
                                     revision=INCUMBENT_REVISION, local_files_only=True))
-    expected = json.loads((ROOT / "results/validation/weights.json").read_text())
+    expected = json.loads((ROOT / "results/validation/weights.json").read_text(encoding="utf-8"))
     for filename in ("config.json", "preprocessor_config.json", "model.safetensors"):
         verify_digest(folder / filename, expected[filename])
     return pipeline("image-classification", model=str(folder), device=-1,
                     model_kwargs={"use_safetensors": True, "local_files_only": True})
 
 
+def community_device():
+    requested = os.environ.get("DFA_DEVICE", "cpu")
+    if requested == "cpu":
+        return "cpu"
+    if requested not in {"mps", "cuda", "auto"}:
+        raise ValueError("DFA_DEVICE must be cpu, mps, cuda or auto.")
+    for backend in ("cuda", "mps"):
+        if requested in {"auto", backend}:
+            runtime = torch.cuda if backend == "cuda" else torch.backends.mps
+            if runtime.is_available():
+                return backend
+    if requested == "auto":
+        return "cpu"
+    raise ValueError(f"{requested} is unavailable in this PyTorch build or on this device. Use DFA_DEVICE=cpu.")
+
+
 @lru_cache(maxsize=1)
 def community_model():
     for filename in ("config.json", "preprocessor_config.json", "model.safetensors"):
         path = MODEL_DIR / filename
-        verify_digest(path, LOCK["files"][str(path.relative_to(ROOT))])
-    spec = json.loads((MODEL_DIR / "preprocessor_config.json").read_text())
+        verify_digest(path, LOCK["files"][path.relative_to(ROOT).as_posix()])
+    spec = json.loads((MODEL_DIR / "preprocessor_config.json").read_text(encoding="utf-8"))
     processor = CLIPImageProcessor(**spec)
     model = AutoModelForImageClassification.from_pretrained(
         MODEL_DIR, local_files_only=True, trust_remote_code=False, use_safetensors=True)
-    device = os.environ.get("DFA_DEVICE", "cpu")
-    if device not in {"mps", "cpu"}:
-        raise ValueError("DFA_DEVICE must be cpu or mps.")
+    device = community_device()
     return processor, model.eval().to(device), device
 
 

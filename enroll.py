@@ -71,13 +71,16 @@ def enroll_user(name, images, *, evidence=None):
     template = F.normalize(template, dim=0)
 
     # Publish a complete template once, including when two requests use the same alias.
-    with tempfile.NamedTemporaryFile(dir=ENROLL_DIR) as handle:
-        torch.save(template, handle)
-        handle.flush()
-        try:
-            os.link(handle.name, path)
-        except FileExistsError:
-            return False, [f"{name} is already enrolled."]
+    handle = tempfile.NamedTemporaryFile(dir=ENROLL_DIR, delete=False)
+    try:
+        with handle:
+            torch.save(template, handle)
+        # Close first for Windows. Linking still prevents a concurrent overwrite.
+        os.link(handle.name, path)
+    except FileExistsError:
+        return False, [f"{name} is already enrolled."]
+    finally:
+        os.unlink(handle.name)
 
     messages.append(f"Enrolled {name} using {len(embeddings)} photos.")
     return True, messages

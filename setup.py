@@ -14,10 +14,18 @@ ROOT = Path(__file__).resolve().parent
 def check():
     if sys.version_info[:2] != (3, 11):
         raise ValueError("Run the check with the project's Python 3.11 interpreter.")
+    builds = {}
     for pin in (ROOT / "requirements.txt").read_text().splitlines():
         name, expected = pin.split("==")
-        if version(name) != expected:
+        actual = version(name)
+        if name in {"torch", "torchvision"}:
+            actual, _, builds[name] = actual.partition("+")
+            if builds[name] not in {"", "cpu", "cu121"}:
+                raise ValueError(f"Unreviewed build of {name}. See docs/PLATFORMS.md.")
+        if actual != expected:
             raise ValueError(f"Install the pinned version of {name} from the local cache.")
+    if builds["torch"] != builds["torchvision"]:
+        raise ValueError("PyTorch and torchvision must use the same build.")
     os.environ.update(HF_HUB_OFFLINE="1", TRANSFORMERS_OFFLINE="1")
     with TemporaryDirectory() as scratch:
         os.environ["DFA_ENROLL_DIR"] = scratch

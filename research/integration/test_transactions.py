@@ -248,7 +248,8 @@ class Routes(unittest.TestCase):
              patch("enroll.get_embedding", return_value=ONE), ThreadPoolExecutor(max_workers=2) as pool:
             result = list(pool.map(lambda _: enroll.enroll_user("parallel", [FRAME]*3)[0], range(2)))
         self.assertEqual(sorted(result), [False, True])
-        self.assertEqual(path.stat().st_mode & 0o777, 0o600)
+        if os.name == "posix":
+            self.assertEqual(path.stat().st_mode & 0o777, 0o600)
         self.assertTrue(torch.equal(verify.load_template(path), ONE))
 
     def test_rendered_forms(self):

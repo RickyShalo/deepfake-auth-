@@ -21,7 +21,7 @@ The project chose pretrained components to evaluate identity and synthetic-image
 
 The running prototype uses the Park and Owens CVPR 2025 detector through the pinned buildborderless conversion at revision `ac6ee457bea904a373065754107451793b56db00`. The weight SHA-256 is `275ba982236ddd6afddf7131f8133e89f537574b964cf8fa5825b4956d741692`. The runtime verifies the safetensors file, model configuration and preprocessing JSON against the study lock before loading them offline. The verified processor specifies bicubic shortest-edge resize to 440, a centered 384×384 crop, RGB rescaling by 1/255 and CLIP mean and standard deviation. The gate compares its single logit directly with the locked threshold, at full precision. A logit can be negative. It is not a percent chance of a genuine login.
 
-CPU is the default. Set `DFA_DEVICE=mps` to use the local Metal device for Community Forensics. [Source lock](../results/development/sources.json) · [Operating point](../results/development/locked.json)
+CPU is the default. Community Forensics optionally accepts `DFA_DEVICE=mps`, `cuda` or `auto`. Native Metal and CPU have measured controls. CUDA still requires hardware validation. [Device and platform details](PLATFORMS.md#devices-and-release-criteria) [Source lock](../results/development/sources.json) · [Operating point](../results/development/locked.json)
 
 ### Offline installation
 
