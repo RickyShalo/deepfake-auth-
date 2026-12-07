@@ -2,6 +2,8 @@
 import base64
 import io
 
+from pathlib import Path
+
 from flask import Flask, jsonify, render_template, request
 from PIL import Image, UnidentifiedImageError
 
@@ -95,6 +97,36 @@ def verify_live_route():
     return render_template(
         "result.html", title="Live Login", success=success, messages=messages
     )
+
+
+# Test-photo capture for attack_tests.py. Saves the raw (unmirrored) webcam
+# frame, exactly what the live login sees, into attacks/<folder>/<name>.jpg
+CAPTURE_FOLDERS = {"genuine", "replay", "photo", "impostor", "deepfake"}
+
+
+@app.route("/capture")
+def capture_page():
+    return render_template("capture.html")
+
+
+@app.route("/capture", methods=["POST"])
+def capture_save():
+    folder = request.form.get("folder", "")
+    name = request.form.get("name", "").strip().lower()
+
+    if folder not in CAPTURE_FOLDERS or not name.isalnum():
+        return jsonify({"error": "bad folder or file name"}), 400
+
+    try:
+        image = decode_frame(request.form.get("frame")).convert("RGB")
+    except (ValueError, OSError, UnidentifiedImageError):
+        return jsonify({"error": "bad webcam frame"}), 400
+
+    path = Path("attacks") / folder / f"{name}.jpg"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    image.save(path, quality=95)
+
+    return jsonify({"saved": str(path)})
 
 
 if __name__ == "__main__":
