@@ -13,7 +13,7 @@ ENROLL_DIR.mkdir(exist_ok=True)
 
 # Thresholds (starting values, we still need to tune these)
 MATCH_THRESHOLD = 0.6  # cosine similarity needed to accept a face
-FAKE_THRESHOLD = 0.5   # deepfake score at or above this gets rejected
+FAKE_THRESHOLD = 0.7   # deepfake score at or above this gets rejected (raised from 0.5: real webcam faces scored up to 0.54)
 FACE_CONFIDENCE = 0.95 # MTCNN detections below this are ignored
 
 # Load both pretrained models once so every request can reuse them
