@@ -6,7 +6,8 @@
 </head>
 <body>
     <h1>Deepfake-Aware Face Login</h1>
-    <p class="subtitle">FaceNet checks who you are. Deep-Fake-Detector-v2 checks that the photo is real.</p>
+    <p class="subtitle"><a href="/capture">Capture test photos for attack_tests.py</a></p>
+    <p class="subtitle">FaceNet checks who you are. Deep-Fake-Detector-v2 checks that the photo is real. A head-turn challenge checks that you are live.</p>
 
     <div class="cards">
         <div class="card">
@@ -24,8 +25,30 @@
         </div>
 
         <div class="card">
-            <h2>Login</h2>
-            <p>Upload one photo to check against your enrolled face.</p>
+            <h2>Live Login (webcam)</h2>
+            <p>Look straight at the camera, then turn your head the way the page asks.</p>
+            <label>Name</label>
+            <input type="text" id="live-name">
+
+            <video id="video" autoplay playsinline muted></video>
+            <p id="prompt" class="prompt">Camera is off.</p>
+
+            <button type="button" id="camera-btn">Start camera</button>
+            <button type="button" id="live-btn" disabled>Start live login</button>
+
+            <form id="live-form" action="/verify_live" method="post">
+                <input type="hidden" name="name">
+                <input type="hidden" name="token">
+                <input type="hidden" name="straight">
+                <input type="hidden" name="turned">
+            </form>
+        </div>
+    </div>
+
+    <div class="cards">
+        <div class="card">
+            <h2>Photo Login (no liveness, testing only)</h2>
+            <p>Upload one photo to check against your enrolled face. Used to test the photo attack without the liveness challenge.</p>
             <form action="/verify" method="post" enctype="multipart/form-data">
                 <label>Name</label>
                 <input type="text" name="name" required>
@@ -37,5 +60,70 @@
             </form>
         </div>
     </div>
+
+    <script>
+        const video = document.getElementById("video");
+        const prompt = document.getElementById("prompt");
+        const liveBtn = document.getElementById("live-btn");
+        const form = document.getElementById("live-form");
+
+        const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
+
+        document.getElementById("camera-btn").onclick = async () => {
+            try {
+                video.srcObject = await navigator.mediaDevices.getUserMedia({ video: true });
+                prompt.textContent = "Camera ready.";
+                liveBtn.disabled = false;
+            } catch (error) {
+                prompt.textContent = "Could not open camera: " + error.message;
+            }
+        };
+
+        function grabFrame() {
+            // Not mirrored: the server's left/right math expects the raw camera image
+            const canvas = document.createElement("canvas");
+            canvas.width = video.videoWidth;
+            canvas.height = video.videoHeight;
+            canvas.getContext("2d").drawImage(video, 0, 0);
+            return canvas.toDataURL("image/jpeg", 0.92);
+        }
+
+        async function countdown(text, seconds) {
+            for (let i = seconds; i > 0; i--) {
+                prompt.textContent = `${text} ${i}...`;
+                await sleep(1000);
+            }
+        }
+
+        liveBtn.onclick = async () => {
+            const name = document.getElementById("live-name").value;
+            liveBtn.disabled = true;
+
+            const response = await fetch("/challenge", {
+                method: "POST",
+                body: new URLSearchParams({ name }),
+            });
+            const challenge = await response.json();
+
+            if (!response.ok) {
+                prompt.textContent = "Error: " + challenge.error;
+                liveBtn.disabled = false;
+                return;
+            }
+
+            await countdown("Look straight at the camera", 3);
+            const straight = grabFrame();
+
+            await countdown(`Now turn your head to your ${challenge.direction.toUpperCase()}`, 3);
+            const turned = grabFrame();
+
+            prompt.textContent = "Checking...";
+            form.elements["name"].value = name;
+            form.elements["token"].value = challenge.token;
+            form.elements["straight"].value = straight;
+            form.elements["turned"].value = turned;
+            form.submit();
+        };
+    </script>
 </body>
 </html>
