@@ -11,7 +11,7 @@ A face login system that combines:
 | Purpose | Model | Source |
 |---|---|---|
 | Face detection + alignment | MTCNN | facenet-pytorch [2], Zhang et al. 2016 [6] |
-| Face verification | InceptionResnetV1 (FaceNet), VGGFace2 weights | Schroff et al. 2015 [1]; facenet-pytorch [2] |
+| Face verification | InceptionResnetV1 (FaceNet), VGGFace2 weights | Schroff et al. 2015 [1]; VGGFace2 [7]; facenet-pytorch [2] |
 | Deepfake detection | `prithivMLmods/Deep-Fake-Detector-v2-Model` (ViT) | https://huggingface.co/prithivMLmods/Deep-Fake-Detector-v2-Model [3]; Dosovitskiy et al. 2021 [4] |
 
 Both pretrained models download automatically the first time you run `setup.py`. The deepfake detector comes from HuggingFace, so the machine needs internet access the first time.
@@ -57,7 +57,7 @@ MTCNN gives five facial landmarks. Yaw is measured as the horizontal distance fr
 .venv/bin/python attack_tests.py --user <enrolled name>
 ```
 
-Put test images in `attacks/` (this folder is git-ignored because it contains faces):
+Put test images in `attacks/` (this folder is git-ignored because it contains faces). The easiest way is the capture page at http://127.0.0.1:5000/capture, which saves unmirrored webcam frames with the right names:
 
 ```
 attacks/genuine/straight.jpg, left.jpg, right.jpg   real webcam frames of the user
@@ -82,9 +82,15 @@ The thresholds are in `face_utils.py` and `liveness.py`. They are starting value
 ## References
 
 [1] F. Schroff, D. Kalenichenko, J. Philbin, "FaceNet: A Unified Embedding for Face Recognition and Clustering," CVPR 2015.
+
 [2] T. Esler, facenet-pytorch, https://github.com/timesler/facenet-pytorch
+
 [3] prithivMLmods, Deep-Fake-Detector-v2-Model, https://huggingface.co/prithivMLmods/Deep-Fake-Detector-v2-Model
+
 [4] A. Dosovitskiy et al., "An Image is Worth 16x16 Words: Transformers for Image Recognition at Scale," ICLR 2021.
+
 [5] xhlulu, "140k Real and Fake Faces," Kaggle, 2020.
+
 [6] K. Zhang, Z. Zhang, Z. Li, Y. Qiao, "Joint Face Detection and Alignment Using Multitask Cascaded Convolutional Networks," IEEE SPL 2016.
+
 [7] Q. Cao et al., "VGGFace2: A Dataset for Recognising Faces across Pose and Age," FG 2018.
