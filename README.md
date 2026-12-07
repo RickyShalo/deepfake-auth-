@@ -15,7 +15,7 @@ python setup.py --check
 python app.py
 ```
 
-The first two commands download packages and four public model files. The model step verifies SHA-256 and reuses valid files. The application subsequently runs offline and defaults to CPU. For this project's private workstation, use the [isolated acquisition and offline installation procedure](docs/MODELS.md#offline-installation-on-apple-silicon). [Platform test results](docs/PLATFORMS.md)
+For the CPU-only PyTorch builds tested on Windows and x86-64 Linux, use the [optional CPU wheel command](docs/PLATFORMS.md) before the pip install. The first two setup commands download packages and four public model files. The model step verifies SHA-256 and reuses valid files. The application subsequently runs offline and defaults to CPU. For this project's private workstation, use the [isolated acquisition and offline installation procedure](docs/MODELS.md#offline-installation-on-apple-silicon). [Platform test results](docs/PLATFORMS.md)
 
 Open `http://127.0.0.1:5000/`. Enroll an alias with at least three distinct photographs, then choose **Open live camera login**. **Photo login · testing only** checks one image without liveness. The published demonstration plays directly. Recreating its exact scores requires the original private enrollment and probe images. [Architecture](docs/ARCHITECTURE.md) · [Privacy](docs/SECURITY.md) · [Trial workflow](docs/PHYSICAL_TRIALS.md)
 
