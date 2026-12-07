@@ -1,0 +1,42 @@
+name: Python 3.11 compatibility
+
+on:
+  push:
+    branches: [codex/python311-compatibility]
+
+permissions:
+  contents: read
+
+jobs:
+  cpu:
+    if: github.repository == 'RickyShalo/deepfake-auth-' && github.event.repository.private == false
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    env:
+      DFA_DEVICE: cpu
+      DFA_DETECTOR: community
+      DFA_TRIAL_STATION: '0'
+      PYTHONUTF8: '1'
+      OMP_NUM_THREADS: '2'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.11'
+      - name: Select CPU-only PyTorch wheels
+        if: runner.os != 'macOS'
+        run: >-
+          python -m pip install --no-deps --only-binary=:all: --index-url https://download.pytorch.org/whl/cpu -c requirements.txt torch torchvision
+      - run: >-
+          python -m pip install --only-binary=:all: -r requirements.txt
+      - run: python -m pip check
+      - run: python setup.py --models
+      - run: python setup.py --check
+      - run: python research/platforms/check_cpu.py
+      - run: python research/integration/test_transactions.py

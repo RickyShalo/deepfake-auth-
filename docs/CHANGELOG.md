@@ -2,7 +2,7 @@
 
 ## December 7, 2026
 
-- Documented the verified Apple Silicon wheelhouse, model acquisition and first-time offline installation. [Installation](../README.md#first-time-setup-on-apple-silicon)
+- Documented the verified Apple Silicon wheelhouse, model acquisition and first-time offline installation. [Installation](MODELS.md#offline-installation-on-apple-silicon)
 
 ## December 6, 2026
 
