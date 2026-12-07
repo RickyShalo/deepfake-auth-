@@ -2,7 +2,8 @@ name: Python 3.11 compatibility
 
 on:
   push:
-    branches: [codex/python311-compatibility]
+    branches: [main, codex/python311-compatibility]
+  workflow_dispatch:
 
 permissions:
   contents: read

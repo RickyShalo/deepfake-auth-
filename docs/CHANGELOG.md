@@ -2,6 +2,8 @@
 
 ## December 7, 2026
 
+- Post-submission compatibility improvement. Windows Server 2025 x64, Ubuntu 26.04 x86-64 and macOS 26 ARM64 each installed the shared Python 3.11 requirements, verified the models, ran CPU inference, served the application on localhost and passed all 20 transaction tests. The matrix remains available on GitHub Actions for future regressions. Physical webcam compatibility across platforms, Windows desktop editions, native Intel Macs and CUDA remain unverified. [Platform results](PLATFORMS.md) · [Hosted run](https://github.com/RickyShalo/deepfake-auth-/actions/runs/47774482774)
+
 - Documented the verified Apple Silicon wheelhouse, model acquisition and first-time offline installation. [Installation](MODELS.md#offline-installation-on-apple-silicon)
 
 ## December 6, 2026

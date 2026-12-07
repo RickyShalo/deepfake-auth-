@@ -10,7 +10,7 @@ The application reads Community Forensics from `.runtime/development/community/`
 
 ## Hosted checks
 
-The [GitHub Actions matrix](../.github/workflows/compatibility.yml) runs three independent standard runners with Python 3.11. Each installs the same requirements, verifies and loads the model files, performs actual detector and identity inference on constructed inputs, starts `app.py` and requests the homepage over loopback, then runs the existing 20 transaction regressions. Only read access to repository contents is granted. These checks need no dataset, participant files, persisted cache or artifact uploads.
+The [GitHub Actions matrix](../.github/workflows/compatibility.yml) runs three independent standard runners with Python 3.11. It runs on pushes to `main` or the compatibility review branch and can also be started from the Actions tab. Each runner installs the same requirements, verifies and loads the model files, performs actual detector and identity inference on constructed inputs, starts `app.py` and requests the homepage over loopback, then runs the existing 20 transaction regressions. Only read access to repository contents is granted. These checks need no dataset, participant files, persisted cache or artifact uploads.
 
 On December 7, 2026, all three hosted jobs passed for commit `cd94af8`. Each verified the model hashes, loaded MTCNN, FaceNet and Community Forensics, and returned HTTP 200 from the application on localhost. The FaceNet embedding norm was 1.000000 on each runner. The logit below is the raw Community Forensics score for the same gray image. [Full Actions run](https://github.com/RickyShalo/deepfake-auth-/actions/runs/47774482774)
 
