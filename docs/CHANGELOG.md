@@ -2,6 +2,8 @@
 
 ## December 6, 2026
 
+- Published the reviewed functional prototype to its own branch. Preserved the team’s main and the complete local implementation separately, then compared both fixed configurations. [Assignment and measurements](IMPLEMENTATION_COMPARISON.md)
+
 - Added a consent-based trial checklist with explicit source/session units and motion-stage outcomes. Produced the shareable experimental demonstration, verified model citations and retained private participant evidence separately. [Assignment demonstration](MILESTONE.md)
 
 - Integrated the locked whole-image detector as an experimental configuration, retained the incumbent fallback, upgraded camera capture to native-frame PNG, and added opt-in physical trial records and paired corruption evaluation. [Functional milestone](MILESTONE.md) · [Robustness](ROBUSTNESS.md)

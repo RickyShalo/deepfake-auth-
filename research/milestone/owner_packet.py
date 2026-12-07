@@ -23,9 +23,11 @@ def main():
     files.update(ROOT/name for name in ("setup.py","extract_samples.py","evaluate_dataset.py","test_models.py"))
     files.update(ROOT/"results"/name for name in ("metrics.txt","predictions.csv","roc_curve.png",
                  "precision_recall_curve.png","confusion_matrix.png","generated_faces.csv","liveness_controls.csv"))
-    files.update(ROOT/"research/comparison"/name for name in ("compare.py","runtime.py"))
+    files.update(ROOT/"research/comparison"/name for name in ("compare.py","runtime.py","heldout.py",
+                 "check_results.py","plot_corruptions.py"))
     files.update(ROOT/"results/comparison"/name for name in ("development-pairs.csv","metrics.json",
-                 "photo-gates.csv","runtime-prototype.json","runtime-main.json"))
+                 "photo-gates.csv","runtime-prototype.json","runtime-main.json","external-pairs.csv",
+                 "official-pairs.csv","heldout-metrics.json","paired-corruptions.png"))
     files.add(ROOT/"research/milestone/incumbent-source.zip")
     root_scripts = ("acquire_dataset.py", "evaluate.py", "prepare_manifest.py", "reproduce_original.py", "summarize.py")
     files.update(ROOT/"research"/name for name in root_scripts)
