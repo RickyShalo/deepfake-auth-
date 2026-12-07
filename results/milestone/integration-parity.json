@@ -1,0 +1,8 @@
+{
+  "device": "cpu",
+  "locked_score_comparisons": 48,
+  "decision_changes": 0,
+  "max_raw_logit_difference": 0.00011110305786132812,
+  "processor_cases": 52,
+  "max_normalized_pixel_difference": 4.76837158203125e-07
+}

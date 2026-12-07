@@ -1,0 +1,78 @@
+{
+  "candidate": "clip-whole-mlp",
+  "alias": "clip",
+  "view": "whole",
+  "head": "mlp",
+  "train_n": 88835,
+  "calibration_n": 9452,
+  "calibration": {
+    "slope": 0.7108640501335454,
+    "intercept": 0.22828228708903547,
+    "threshold_01": 0.8023409247398378,
+    "threshold_05": -2.875686168670654
+  },
+  "comparison": {
+    "n": 9451,
+    "positives": 4482,
+    "auc": 0.9980561318640542,
+    "f1": 0.9786949247071947,
+    "brier": 0.015077441235298862,
+    "ece": 0.002630243020479111,
+    "raw_brier": 0.01552436290455639,
+    "raw_ece": 0.007899583080373484,
+    "raw_f1": 0.9787567084078712,
+    "fpr_01": 0.013282350573556048,
+    "fnr_01": 0.031012940651494868,
+    "matrix_01": [
+      [
+        4903,
+        66
+      ],
+      [
+        139,
+        4343
+      ]
+    ],
+    "fpr_05": 0.04870195210303884,
+    "fnr_05": 0.005800981704596163,
+    "matrix_05": [
+      [
+        4727,
+        242
+      ],
+      [
+        26,
+        4456
+      ]
+    ],
+    "unscored_real": 0,
+    "unscored_fake": 0,
+    "operational_fpr_01": 0.013282350573556048,
+    "operational_fnr_01": 0.031012940651494868
+  },
+  "head_fit_and_score_seconds": 5.974965292029083,
+  "profile_mps": {
+    "n": 64,
+    "warmup": 8,
+    "parity_n": 72,
+    "coverage_changes": 0,
+    "decision_changes": 0,
+    "max_abs_logit_delta": 8.20159912109375e-05,
+    "median_ms": 6.542146322317421,
+    "p95_ms": 6.772422336507589,
+    "process_peak_rss_mib": 600.40625,
+    "mps_driver_mib": 386.71875
+  },
+  "profile_cpu": {
+    "n": 64,
+    "warmup": 8,
+    "parity_n": 72,
+    "coverage_changes": 0,
+    "decision_changes": 0,
+    "max_abs_logit_delta": 0.000278472900390625,
+    "median_ms": 16.705229063518345,
+    "p95_ms": 17.783649882767346,
+    "process_peak_rss_mib": 889.296875,
+    "mps_driver_mib": null
+  }
+}

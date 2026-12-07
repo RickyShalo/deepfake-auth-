@@ -1,0 +1,24 @@
+# Changelog
+
+## December 6, 2026
+
+- Finalized the combined Functional Prototype for the assignment. Reproduced both detector configurations and the six-scene demonstration, audited the rubric and prepared a separate private instructor brief. [Submission audit](SUBMISSION.md)
+
+- Integrated live-first navigation, accessible native camera controls, one transaction-scoped template read and a shared verification outcome on a separate local branch. Added optional yaw and cross-frame research settings and verified default score parity. [Implementation and test record](INTEGRATION.md)
+
+- Published the reviewed functional prototype to its own branch. Preserved the team’s main and the complete local implementation separately, then compared both fixed configurations. [Assignment and measurements](IMPLEMENTATION_COMPARISON.md)
+
+- Added a consent-based trial checklist with explicit source/session units and motion-stage outcomes. Produced the shareable experimental demonstration, verified model citations and retained private participant evidence separately. [Assignment demonstration](MILESTONE.md)
+
+- Integrated the locked whole-image detector as an experimental configuration, retained the incumbent fallback, upgraded camera capture to native-frame PNG, and added opt-in physical trial records and paired corruption evaluation. [Functional milestone](MILESTONE.md) · [Robustness](ROBUSTNESS.md)
+
+- Added photo and camera login evidence, a generated-face demo and a randomized two-frame head-tilt challenge. Documented the still and slideshow controls and their limits.
+- Prepared a redacted milestone locally and removed terminal identifiers from the current report and screenshots. The isolated rewrite candidate covers the earlier milestone. Subsequent evaluation work lives in the original local checkout. At that milestone publication awaited collaborator access.
+- Centralized research documentation, preserved the private original report and moved the sanitized report under `docs/reports/`.
+- Verified the 20,000 official test images against the bytes and labels of the historical mirror. Reproduced all 1,000 historical detector scores, completed paired detector measurements for the official test split, and compared two photo-verifier versions on the same 1,000 fixed-template claims. [Methods](METHODOLOGY.md) · [Results](RESULTS.md)
+
+- Preserved the baseline and compared 21 pretrained and frozen-feature candidates across whole images and face crops. Locked the development choice before external scoring and recorded uncertainty, calibration, runtime, memory and preprocessing sensitivity. [Detector study](DETECTOR_RESULTS.md)
+
+## November 22, 2026
+
+- Recorded the initial FaceNet inference check, ViT whole-image benchmark, Flask enrollment and verification flow, and historical per-image outputs. [Milestone report](reports/Project3.pdf)

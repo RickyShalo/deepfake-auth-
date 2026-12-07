@@ -1,0 +1,658 @@
+{
+  "version": "prototype",
+  "remote_commit": "903da334a1799de0812e2bb3bc7fd757cbfaf8aa",
+  "torch": "2.2.2",
+  "cpu_threads": 4,
+  "device": "cpu",
+  "platform": "arm64",
+  "warmup": 8,
+  "measured": 64,
+  "median_ms": 50.804166472516954,
+  "p95_ms": 54.38708936562762,
+  "peak_process_rss_mib": 887.390625,
+  "controls": {
+    "enroll": {
+      "accepted": true,
+      "messages": [
+        "Photo 1: accepted. Community Forensics raw logit: -2.265996 (reject at \u2265 5.49943733)",
+        "Photo 2: accepted. Community Forensics raw logit: -6.545440 (reject at \u2265 5.49943733)",
+        "Photo 3: accepted. Community Forensics raw logit: -6.535784 (reject at \u2265 5.49943733)",
+        "Enrolled study using 3 photos."
+      ]
+    },
+    "reused": {
+      "accepted": true,
+      "messages": [
+        "Accepted: welcome back, study!",
+        "Community Forensics raw logit: -2.265996 (reject at \u2265 5.49943733)",
+        "Cosine similarity: 0.8874 (need 0.6)"
+      ]
+    },
+    "separate_probe": {
+      "accepted": true,
+      "messages": [
+        "Accepted: welcome back, study!",
+        "Community Forensics raw logit: -5.862835 (reject at \u2265 5.49943733)",
+        "Cosine similarity: 0.8055 (need 0.6)"
+      ]
+    },
+    "generated_portrait": {
+      "accepted": false,
+      "messages": [
+        "Rejected: face does not match.",
+        "Community Forensics raw logit: -6.824918 (reject at \u2265 5.49943733)",
+        "Cosine similarity: 0.0293 (need 0.6)"
+      ]
+    },
+    "fake_0008e4b71eca": {
+      "accepted": false,
+      "messages": [
+        "Rejected: photo looks like a deepfake.",
+        "Community Forensics raw logit: 13.156862 (reject at \u2265 5.49943733)"
+      ]
+    },
+    "fake_001035cbc784": {
+      "accepted": false,
+      "messages": [
+        "Rejected: photo looks like a deepfake.",
+        "Community Forensics raw logit: 14.085773 (reject at \u2265 5.49943733)"
+      ]
+    },
+    "fake_001f930297f1": {
+      "accepted": false,
+      "messages": [
+        "Rejected: photo looks like a deepfake.",
+        "Community Forensics raw logit: 12.502579 (reject at \u2265 5.49943733)"
+      ]
+    },
+    "unchanged_two_frame_control": {
+      "accepted": false,
+      "messages": [
+        "Challenge failed: start upright and tilt in the prompted direction.",
+        "Starting frame \u2014 Community Forensics raw logit: -2.265996 (reject at \u2265 5.49943733)",
+        "Starting frame \u2014 Cosine similarity: 0.8874 (need 0.6)",
+        "Response frame \u2014 Community Forensics raw logit: -2.265996 (reject at \u2265 5.49943733)",
+        "Response frame \u2014 Cosine similarity: 0.8874 (need 0.6)",
+        "Head tilt: 3.0\u00b0 to 3.0\u00b0 (change +0.0\u00b0)."
+      ]
+    }
+  },
+  "inputs": [
+    {
+      "sha256": "0008107a2c1afc1f0b82bb8b16733c69211399ed888c0b0c32b5505c96095dd7",
+      "path": "real_vs_fake/real-vs-fake/valid/real/57239.jpg",
+      "label": 0,
+      "score": -4.40487003326416,
+      "ms": 57.148082880303264,
+      "warmup": true
+    },
+    {
+      "sha256": "0008e4b71ecacda0f5df9c15393b245e274f0cbe782c727e44c07b308b52e400",
+      "path": "real_vs_fake/real-vs-fake/valid/fake/Y0Y4X4I9X7.jpg",
+      "label": 1,
+      "score": 13.156862258911133,
+      "ms": 51.66258313693106,
+      "warmup": true
+    },
+    {
+      "sha256": "00170ff1d88d2a886e2a0d860c15a7aa6cabc9eff64db9684654591628fe7b8c",
+      "path": "real_vs_fake/real-vs-fake/valid/real/06609.jpg",
+      "label": 0,
+      "score": -10.729194641113281,
+      "ms": 48.1279999949038,
+      "warmup": true
+    },
+    {
+      "sha256": "001035cbc7845f02a385721ca318eb819e29d8bfb06350dd9a96d7f78188f60e",
+      "path": "real_vs_fake/real-vs-fake/valid/fake/R878YOX7AW.jpg",
+      "label": 1,
+      "score": 14.085773468017578,
+      "ms": 50.822332967072725,
+      "warmup": true
+    },
+    {
+      "sha256": "001ddaddf80ed6d59f6c1fc531c80728557fb2b4aacca9b4b409ab19c6bf9983",
+      "path": "real_vs_fake/real-vs-fake/valid/real/10749.jpg",
+      "label": 0,
+      "score": -3.949551820755005,
+      "ms": 58.50487505085766,
+      "warmup": true
+    },
+    {
+      "sha256": "001f930297f148c8010f8b6022e85390f6fdc48b0cf1e1b1284739b9bffd7eb5",
+      "path": "real_vs_fake/real-vs-fake/valid/fake/HK1NPI4DU7.jpg",
+      "label": 1,
+      "score": 12.502578735351562,
+      "ms": 52.0433341152966,
+      "warmup": true
+    },
+    {
+      "sha256": "00282fde1d333eff9b6272e83f006360a596668184f20ea2589d0048cd136e22",
+      "path": "real_vs_fake/real-vs-fake/valid/real/59079.jpg",
+      "label": 0,
+      "score": -2.728750705718994,
+      "ms": 50.49716611392796,
+      "warmup": true
+    },
+    {
+      "sha256": "00225701823cbf735ef5f83e200388c572e9b5b5120cc8efbd89fcbdf4ed4a89",
+      "path": "real_vs_fake/real-vs-fake/valid/fake/VWYBOBQ6QH.jpg",
+      "label": 1,
+      "score": 12.808537483215332,
+      "ms": 52.44558397680521,
+      "warmup": true
+    },
+    {
+      "sha256": "002ecb48aa93e14e811e2638ade4f1ba9be62a6767399c241132bcea19424495",
+      "path": "real_vs_fake/real-vs-fake/valid/real/48506.jpg",
+      "label": 0,
+      "score": -5.5876545906066895,
+      "ms": 51.53808300383389,
+      "warmup": false
+    },
+    {
+      "sha256": "002dafb13bea22382aa16d84f4d883bb2980ccaf18c921678cc6b90498a63d3a",
+      "path": "real_vs_fake/real-vs-fake/valid/fake/JGXTIINJL1.jpg",
+      "label": 1,
+      "score": 12.892393112182617,
+      "ms": 50.609041005373,
+      "warmup": false
+    },
+    {
+      "sha256": "00330addd01b65f1b2a2ce818577e523fea651304a76c110293834d55191c4ab",
+      "path": "real_vs_fake/real-vs-fake/valid/real/21006.jpg",
+      "label": 0,
+      "score": -1.8786559104919434,
+      "ms": 50.5146668292582,
+      "warmup": false
+    },
+    {
+      "sha256": "002f57b371fe9fa9e0f3f93f00b8b0158814f9ee701d7efcf2e02518f2f55dfc",
+      "path": "real_vs_fake/real-vs-fake/valid/fake/CCHJPN8PJ0.jpg",
+      "label": 1,
+      "score": 11.855510711669922,
+      "ms": 49.79108297266066,
+      "warmup": false
+    },
+    {
+      "sha256": "003c10b67322a4a9706d1c8b8499118fc587efdf03835e3a5ea4a04f07fd16e6",
+      "path": "real_vs_fake/real-vs-fake/valid/real/67426.jpg",
+      "label": 0,
+      "score": 0.09688017517328262,
+      "ms": 51.53795797377825,
+      "warmup": false
+    },
+    {
+      "sha256": "00355365ef0fecb43798cf3d444c81a9e5c0fd67f66a807e61684e8545c863c8",
+      "path": "real_vs_fake/real-vs-fake/valid/fake/GJDX9EGMI8.jpg",
+      "label": 1,
+      "score": 12.54006576538086,
+      "ms": 51.47574981674552,
+      "warmup": false
+    },
+    {
+      "sha256": "00440d408b7ead7642491e9e16e981b77c1e8f0f8eacab708b9950ca13983ecd",
+      "path": "real_vs_fake/real-vs-fake/valid/real/36620.jpg",
+      "label": 0,
+      "score": 1.373321294784546,
+      "ms": 51.98374995961785,
+      "warmup": false
+    },
+    {
+      "sha256": "00459f508435c7705ebc175d4d5bcc6929cc28be77668b5778025a2a3728c388",
+      "path": "real_vs_fake/real-vs-fake/valid/fake/W7XWTY8GQ7.jpg",
+      "label": 1,
+      "score": 12.696385383605957,
+      "ms": 51.32704088464379,
+      "warmup": false
+    },
+    {
+      "sha256": "0058b3f098121ee69fc8a3706128d0c87b5bc9beed38cc468893b129ba7bbff8",
+      "path": "real_vs_fake/real-vs-fake/valid/real/20275.jpg",
+      "label": 0,
+      "score": -7.0757904052734375,
+      "ms": 52.614458836615086,
+      "warmup": false
+    },
+    {
+      "sha256": "00545715fe746c9dc80860522382499e74e39153ed128061d05ae26d7af8c66e",
+      "path": "real_vs_fake/real-vs-fake/valid/fake/EKPEFXNTHM.jpg",
+      "label": 1,
+      "score": 5.272189617156982,
+      "ms": 50.9786659386009,
+      "warmup": false
+    },
+    {
+      "sha256": "005f821e297e18d3094584ea6bf91cfe3eb30a39728d5ee93faa9596d3402dd6",
+      "path": "real_vs_fake/real-vs-fake/valid/real/33403.jpg",
+      "label": 0,
+      "score": null,
+      "ms": 7.637083064764738,
+      "warmup": false
+    },
+    {
+      "sha256": "005be9a57fff66821ac34647e1ea972ff61e743461ef4e9036afde22c19d4cdb",
+      "path": "real_vs_fake/real-vs-fake/valid/fake/UR2E4MRJ0N.jpg",
+      "label": 1,
+      "score": 8.754169464111328,
+      "ms": 49.270750023424625,
+      "warmup": false
+    },
+    {
+      "sha256": "0064feb4eddcb79b4352fdf6a0051b1464921fc5f089450b8bb61b34ecd51a03",
+      "path": "real_vs_fake/real-vs-fake/valid/real/63362.jpg",
+      "label": 0,
+      "score": -7.158272743225098,
+      "ms": 49.343833001330495,
+      "warmup": false
+    },
+    {
+      "sha256": "005f020f7d4f1024d759638daae3e5a1f60838c579979fe0a57e72d94b594c12",
+      "path": "real_vs_fake/real-vs-fake/valid/fake/Z4JTSFHOAA.jpg",
+      "label": 1,
+      "score": 12.42814826965332,
+      "ms": 49.96212478727102,
+      "warmup": false
+    },
+    {
+      "sha256": "00679cfe7bae0d1ca338754617e843fc1e6515f2d32829c951c107358d28f6b2",
+      "path": "real_vs_fake/real-vs-fake/valid/real/34363.jpg",
+      "label": 0,
+      "score": -8.502510070800781,
+      "ms": 49.75283285602927,
+      "warmup": false
+    },
+    {
+      "sha256": "006c48ac41aa9c1e6f6f2de450383888c0c0c11533f79d71985b3ca7db1538eb",
+      "path": "real_vs_fake/real-vs-fake/valid/fake/QQIH9HFFS4.jpg",
+      "label": 1,
+      "score": 12.518719673156738,
+      "ms": 51.54175008647144,
+      "warmup": false
+    },
+    {
+      "sha256": "006d0573a75793857afa475c252617569676b2d09dc2805c49863b4ce697c40d",
+      "path": "real_vs_fake/real-vs-fake/valid/real/60444.jpg",
+      "label": 0,
+      "score": -3.733973741531372,
+      "ms": 50.07358291186392,
+      "warmup": false
+    },
+    {
+      "sha256": "007d84c26f4029eaf845686da6b5d4e945208b1b3ab7c3e5a49e00df9c19fe28",
+      "path": "real_vs_fake/real-vs-fake/valid/fake/BUW4DGGSQ6.jpg",
+      "label": 1,
+      "score": 12.37899398803711,
+      "ms": 47.758875181898475,
+      "warmup": false
+    },
+    {
+      "sha256": "00752fbd65cdb3dc80bcc5e791635f056f33863006016db8be99361b1afc2a96",
+      "path": "real_vs_fake/real-vs-fake/valid/real/31905.jpg",
+      "label": 0,
+      "score": -7.951119422912598,
+      "ms": 50.41500017978251,
+      "warmup": false
+    },
+    {
+      "sha256": "0097e5e44e6ae05458a4e94ea9bec2f21e4dc63a2f35491e5428fe3484c2ed4c",
+      "path": "real_vs_fake/real-vs-fake/valid/fake/XP80UOQHUT.jpg",
+      "label": 1,
+      "score": 10.52572250366211,
+      "ms": 50.528666004538536,
+      "warmup": false
+    },
+    {
+      "sha256": "007f68a17b8fca051bb255eda115154f27b78d50b525acc9f62c94a17279aed5",
+      "path": "real_vs_fake/real-vs-fake/valid/real/44370.jpg",
+      "label": 0,
+      "score": 2.314610481262207,
+      "ms": 52.52187489531934,
+      "warmup": false
+    },
+    {
+      "sha256": "00a02e93c8defc634677c81b1ff39b36d6cb6862783499f931d5a43b7a2cc9bd",
+      "path": "real_vs_fake/real-vs-fake/valid/fake/PL95YM8XD7.jpg",
+      "label": 1,
+      "score": 12.618429183959961,
+      "ms": 53.63537510856986,
+      "warmup": false
+    },
+    {
+      "sha256": "008d064ea0698fd9971f4c8f4379e34d929f0ccaaa1071adffb87f316af4d98b",
+      "path": "real_vs_fake/real-vs-fake/valid/real/04997.jpg",
+      "label": 0,
+      "score": -0.9960952997207642,
+      "ms": 52.872959058731794,
+      "warmup": false
+    },
+    {
+      "sha256": "00bd89f2638745496b4438253816672d48e41df2fb1aa89684a0f9f3af4e97a2",
+      "path": "real_vs_fake/real-vs-fake/valid/fake/A28Y3K63NC.jpg",
+      "label": 1,
+      "score": 11.398956298828125,
+      "ms": 51.15066608414054,
+      "warmup": false
+    },
+    {
+      "sha256": "0099fb426e57f503e95490ec6ba5ecb3dfbb0b709bb7d3b0d80aa0637786d164",
+      "path": "real_vs_fake/real-vs-fake/valid/real/55578.jpg",
+      "label": 0,
+      "score": -3.750871419906616,
+      "ms": 51.00929201580584,
+      "warmup": false
+    },
+    {
+      "sha256": "00c83595aca393ce6a71c09ae08265e279e2127fdceffc016aa7d1fbc778f195",
+      "path": "real_vs_fake/real-vs-fake/valid/fake/HTLIPV6483.jpg",
+      "label": 1,
+      "score": 14.94686508178711,
+      "ms": 50.46291695907712,
+      "warmup": false
+    },
+    {
+      "sha256": "00a13cf12d49cccedc28e0e5457ceace1c4a2326a57c5f03c40ecd00ef1037fd",
+      "path": "real_vs_fake/real-vs-fake/valid/real/06704.jpg",
+      "label": 0,
+      "score": -2.711686134338379,
+      "ms": 49.263207940384746,
+      "warmup": false
+    },
+    {
+      "sha256": "00d4292f0b449b9aedbb7501716df9f00110c04566b4e7db2a2c63bc4b7710b1",
+      "path": "real_vs_fake/real-vs-fake/valid/fake/0KPOOP8X5I.jpg",
+      "label": 1,
+      "score": 12.426383018493652,
+      "ms": 49.766625044867396,
+      "warmup": false
+    },
+    {
+      "sha256": "00b312566fe35f715bed2a951af363c4466fd2c48f699181a45e378ef99757de",
+      "path": "real_vs_fake/real-vs-fake/valid/real/57074.jpg",
+      "label": 0,
+      "score": -8.86781120300293,
+      "ms": 50.12254184111953,
+      "warmup": false
+    },
+    {
+      "sha256": "00e304e85659e4efa0632c8b849f8e24a7c34ac83de54d82d0542999a9dc0e9b",
+      "path": "real_vs_fake/real-vs-fake/valid/fake/11FJAABECA.jpg",
+      "label": 1,
+      "score": 11.684797286987305,
+      "ms": 54.15691691450775,
+      "warmup": false
+    },
+    {
+      "sha256": "00bca51cf8699f789d44bf24e86127382adfc058b7bd89659a57489d9f6a7eca",
+      "path": "real_vs_fake/real-vs-fake/valid/real/55730.jpg",
+      "label": 0,
+      "score": -4.846745491027832,
+      "ms": 50.81845913082361,
+      "warmup": false
+    },
+    {
+      "sha256": "00eb83c0580a3a07b40b43741dc2887021724664b994af1572b7f3b56b75d966",
+      "path": "real_vs_fake/real-vs-fake/valid/fake/HSLNJWYA03.jpg",
+      "label": 1,
+      "score": 12.803053855895996,
+      "ms": 49.188624834641814,
+      "warmup": false
+    },
+    {
+      "sha256": "00bf1a1307e8b161a709b37a86ace83a8c27065680e3fad1451d514e64ce9889",
+      "path": "real_vs_fake/real-vs-fake/valid/real/58851.jpg",
+      "label": 0,
+      "score": -6.916197776794434,
+      "ms": 46.77324998192489,
+      "warmup": false
+    },
+    {
+      "sha256": "00ff705c33a963595fb16edc8490913cc51c5b062b6b705ef442fe765d82ecc3",
+      "path": "real_vs_fake/real-vs-fake/valid/fake/WN3QZ7K6FR.jpg",
+      "label": 1,
+      "score": 9.666109085083008,
+      "ms": 52.15612496249378,
+      "warmup": false
+    },
+    {
+      "sha256": "00d9992bbbd7eda225eb26e5534dff85bd233587f5078f425a68400292937dbb",
+      "path": "real_vs_fake/real-vs-fake/valid/real/23314.jpg",
+      "label": 0,
+      "score": -4.021083354949951,
+      "ms": 51.32866697385907,
+      "warmup": false
+    },
+    {
+      "sha256": "0102f08f61b417784f05b56fb2f65f8b781985d679cf382106f5bcf2eb449908",
+      "path": "real_vs_fake/real-vs-fake/valid/fake/1EM1MJZA0Y.jpg",
+      "label": 1,
+      "score": 12.427849769592285,
+      "ms": 49.56845799461007,
+      "warmup": false
+    },
+    {
+      "sha256": "00f069fa3202ba0bcdf307ac611186822b1b2a723c99b981868bceea23b1efc6",
+      "path": "real_vs_fake/real-vs-fake/valid/real/04391.jpg",
+      "label": 0,
+      "score": -7.493513584136963,
+      "ms": 51.86287499964237,
+      "warmup": false
+    },
+    {
+      "sha256": "0122ad56632e1e641157ec8fbe9fba44be08814b61005c81dadd3508dcd51db5",
+      "path": "real_vs_fake/real-vs-fake/valid/fake/529J43LARB.jpg",
+      "label": 1,
+      "score": 12.75454330444336,
+      "ms": 50.800499971956015,
+      "warmup": false
+    },
+    {
+      "sha256": "00fd8b31ea013bf8aab4f3855d9455bd5319ee61adba2173547140894644c136",
+      "path": "real_vs_fake/real-vs-fake/valid/real/18049.jpg",
+      "label": 0,
+      "score": -12.717985153198242,
+      "ms": 50.2444168087095,
+      "warmup": false
+    },
+    {
+      "sha256": "013ba3e0599b164af37034f369224a7d1e4a4af738905713bea7cfbb1a4bd371",
+      "path": "real_vs_fake/real-vs-fake/valid/fake/W7H3DFLHW9.jpg",
+      "label": 1,
+      "score": 13.945158958435059,
+      "ms": 50.80783297307789,
+      "warmup": false
+    },
+    {
+      "sha256": "010763bb03c775a0ea81d56f195b57872d32914e5ff5b75d3c036bcc7f424583",
+      "path": "real_vs_fake/real-vs-fake/valid/real/06874.jpg",
+      "label": 0,
+      "score": -0.17297066748142242,
+      "ms": 49.33449998497963,
+      "warmup": false
+    },
+    {
+      "sha256": "0143bbe5de2c553094ada3c3177ab4623a30287d17cc43b7121fb27a03aac930",
+      "path": "real_vs_fake/real-vs-fake/valid/fake/LZ6CE2MI0C.jpg",
+      "label": 1,
+      "score": 9.482776641845703,
+      "ms": 52.10345797240734,
+      "warmup": false
+    },
+    {
+      "sha256": "011d27d8bd5e1a6aae94ee0942ebb73098142a01d541c1e02026512648ab93a5",
+      "path": "real_vs_fake/real-vs-fake/valid/real/66301.jpg",
+      "label": 0,
+      "score": -7.335295677185059,
+      "ms": 54.4277080334723,
+      "warmup": false
+    },
+    {
+      "sha256": "014962101c749617fd0e03a615540ae0ec7f816f44d6400720e46a09c8b2f13f",
+      "path": "real_vs_fake/real-vs-fake/valid/fake/ZYFHIO26Y9.jpg",
+      "label": 1,
+      "score": 12.546747207641602,
+      "ms": 48.21462510153651,
+      "warmup": false
+    },
+    {
+      "sha256": "0135f00a03d9b8682411e3a5f2a70c2f18182a38465a3ac8fccb5889aeaad05a",
+      "path": "real_vs_fake/real-vs-fake/valid/real/26140.jpg",
+      "label": 0,
+      "score": -6.244850158691406,
+      "ms": 50.990625051781535,
+      "warmup": false
+    },
+    {
+      "sha256": "015502b52cb6cf8a9597660294887009857ed6f049e20a047f5f2aaace0bfaff",
+      "path": "real_vs_fake/real-vs-fake/valid/fake/59OX7NLJEY.jpg",
+      "label": 1,
+      "score": 14.616740226745605,
+      "ms": 48.83929202333093,
+      "warmup": false
+    },
+    {
+      "sha256": "013c90ea9209043debf76b4ba044053d44a097effcbc19df6b92b67db112f8f3",
+      "path": "real_vs_fake/real-vs-fake/valid/real/68080.jpg",
+      "label": 0,
+      "score": -10.052229881286621,
+      "ms": 50.153874792158604,
+      "warmup": false
+    },
+    {
+      "sha256": "016313f82b3b0a23054d81c1026745e130c697f41acbe0117dd7d2482b693df3",
+      "path": "real_vs_fake/real-vs-fake/valid/fake/T5WQW8PBXM.jpg",
+      "label": 1,
+      "score": 12.164438247680664,
+      "ms": 50.73345801793039,
+      "warmup": false
+    },
+    {
+      "sha256": "013e2b16479096cb588b14abcafc7bc2dbd5d7ab8ff52a4b33272354fcf1f7c4",
+      "path": "real_vs_fake/real-vs-fake/valid/real/29260.jpg",
+      "label": 0,
+      "score": -3.40077805519104,
+      "ms": 49.68320811167359,
+      "warmup": false
+    },
+    {
+      "sha256": "0169eb25870104a2bc73bfa117d4e48a0e0e1e6d68f704be109a75e574b9e6bd",
+      "path": "real_vs_fake/real-vs-fake/valid/fake/67F6Y9KPJX.jpg",
+      "label": 1,
+      "score": 15.184164047241211,
+      "ms": 52.25462489761412,
+      "warmup": false
+    },
+    {
+      "sha256": "014e3ed5dca5fb3549d50e71e0395103a33778e385c829ec12f811e3ac60c296",
+      "path": "real_vs_fake/real-vs-fake/valid/real/16762.jpg",
+      "label": 0,
+      "score": -0.739305317401886,
+      "ms": 51.963499980047345,
+      "warmup": false
+    },
+    {
+      "sha256": "016fed702c95a579360a4167e23612a31e676f3980741391f252c17f8dd7b311",
+      "path": "real_vs_fake/real-vs-fake/valid/fake/4UQCQY1VF4.jpg",
+      "label": 1,
+      "score": 13.785894393920898,
+      "ms": 49.84820890240371,
+      "warmup": false
+    },
+    {
+      "sha256": "0161d8144ccc8e5374a4fa3824ac2070494124731d83f5bdf1a10f7c3f01696c",
+      "path": "real_vs_fake/real-vs-fake/valid/real/16530.jpg",
+      "label": 0,
+      "score": -9.278968811035156,
+      "ms": 51.206457894295454,
+      "warmup": false
+    },
+    {
+      "sha256": "0171d687520238d059e91feb11eea7feebe36e126348198acc6d78c832dbdb4f",
+      "path": "real_vs_fake/real-vs-fake/valid/fake/6EYY6Z7I6V.jpg",
+      "label": 1,
+      "score": 13.483928680419922,
+      "ms": 49.03116705827415,
+      "warmup": false
+    },
+    {
+      "sha256": "0164622cb9f499b0c3c5d957ed85f5c1b9ea52f655e1f8cdcf732a652318caf5",
+      "path": "real_vs_fake/real-vs-fake/valid/real/44054.jpg",
+      "label": 0,
+      "score": -5.36076021194458,
+      "ms": 49.76720898412168,
+      "warmup": false
+    },
+    {
+      "sha256": "01759534fb2f818c6489c27e11354340c70962eb7555b2f73a270cd956866d3a",
+      "path": "real_vs_fake/real-vs-fake/valid/fake/JJKUM0R5QW.jpg",
+      "label": 1,
+      "score": 14.708833694458008,
+      "ms": 48.722665989771485,
+      "warmup": false
+    },
+    {
+      "sha256": "01683a6a5cf576dfb58c6b19fbe0db5675d86e647eaaf4be5da05c4cc261325f",
+      "path": "real_vs_fake/real-vs-fake/valid/real/34356.jpg",
+      "label": 0,
+      "score": -8.810018539428711,
+      "ms": 51.657834090292454,
+      "warmup": false
+    },
+    {
+      "sha256": "0186772925a750a4430762eac2c798497eaf10d2092882a871fa101fa04b4710",
+      "path": "real_vs_fake/real-vs-fake/valid/fake/4FW3KUQ6DB.jpg",
+      "label": 1,
+      "score": 12.912349700927734,
+      "ms": 54.48699998669326,
+      "warmup": false
+    },
+    {
+      "sha256": "016a5e44ecf09cae1fb19240e88852892e5dcbbd9dc008c468a9d8ce9899f6ea",
+      "path": "real_vs_fake/real-vs-fake/valid/real/02164.jpg",
+      "label": 0,
+      "score": -2.051541805267334,
+      "ms": 57.95395793393254,
+      "warmup": false
+    },
+    {
+      "sha256": "019b8426c5426fbc28479a966c77d77965ca82551a773858db2bef9ac55541ab",
+      "path": "real_vs_fake/real-vs-fake/valid/fake/G9JYZ5HB63.jpg",
+      "label": 1,
+      "score": 11.687746047973633,
+      "ms": 51.546999951824546,
+      "warmup": false
+    },
+    {
+      "sha256": "017aa0ab360dafe9725832e40f83500cb192a33518a114c8c3510f8142299cea",
+      "path": "real_vs_fake/real-vs-fake/valid/real/33259.jpg",
+      "label": 0,
+      "score": -11.960527420043945,
+      "ms": 52.39329184405506,
+      "warmup": false
+    },
+    {
+      "sha256": "01a56cdd751cb44956821bb0a0b273492804e02183a919398401b57547df951b",
+      "path": "real_vs_fake/real-vs-fake/valid/fake/Q40ZB2SOKL.jpg",
+      "label": 1,
+      "score": 10.042089462280273,
+      "ms": 52.934040781110525,
+      "warmup": false
+    },
+    {
+      "sha256": "01817ac3ff036b34be02f25664d473f641fe6560fc7db2775d4a8f2b56b9f982",
+      "path": "real_vs_fake/real-vs-fake/valid/real/13180.jpg",
+      "label": 0,
+      "score": -7.094442844390869,
+      "ms": 49.25670917145908,
+      "warmup": false
+    },
+    {
+      "sha256": "01acd9d6cfe297476cd8ed213940d72888f076a18bf81d4a690921a12a8b3aa3",
+      "path": "real_vs_fake/real-vs-fake/valid/fake/WR6NZYV3TA.jpg",
+      "label": 1,
+      "score": 13.121885299682617,
+      "ms": 55.33020803704858,
+      "warmup": false
+    }
+  ]
+}

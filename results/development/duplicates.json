@@ -1,0 +1,20 @@
+{
+  "rows": 140000,
+  "distinct_bytes": 140000,
+  "pairs": {
+    "test / test": 303,
+    "test / train": 3087,
+    "train / train": 7809,
+    "train / valid": 3071,
+    "test / valid": 635,
+    "valid / valid": 352
+  },
+  "roles": {
+    "test": 19385,
+    "exclude": 12877,
+    "train": 88835,
+    "calibration": 9452,
+    "comparison": 9451
+  },
+  "groups": 127386
+}

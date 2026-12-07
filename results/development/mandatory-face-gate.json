@@ -1,0 +1,128 @@
+{
+  "baseline-whole-pretrained": {
+    "matrix": [
+      [
+        4831,
+        138
+      ],
+      [
+        4416,
+        66
+      ]
+    ],
+    "real_rejection_rate": 0.02777218756288992,
+    "synthetic_pass_rate": 0.9852744310575636
+  },
+  "clip-whole-logistic": {
+    "matrix": [
+      [
+        4817,
+        152
+      ],
+      [
+        532,
+        3950
+      ]
+    ],
+    "real_rejection_rate": 0.030589655866371503,
+    "synthetic_pass_rate": 0.11869701026327532
+  },
+  "clip-whole-mlp": {
+    "matrix": [
+      [
+        4809,
+        160
+      ],
+      [
+        139,
+        4343
+      ]
+    ],
+    "real_rejection_rate": 0.032199637754075264,
+    "synthetic_pass_rate": 0.031012940651494868
+  },
+  "clip-whole-xgboost": {
+    "matrix": [
+      [
+        4823,
+        146
+      ],
+      [
+        1445,
+        3037
+      ]
+    ],
+    "real_rejection_rate": 0.02938216945059368,
+    "synthetic_pass_rate": 0.322400713966979
+  },
+  "community-whole-pretrained": {
+    "matrix": [
+      [
+        4823,
+        146
+      ],
+      [
+        12,
+        4470
+      ]
+    ],
+    "real_rejection_rate": 0.02938216945059368,
+    "synthetic_pass_rate": 0.002677376171352075
+  },
+  "dino-whole-logistic": {
+    "matrix": [
+      [
+        4837,
+        132
+      ],
+      [
+        1690,
+        2792
+      ]
+    ],
+    "real_rejection_rate": 0.026564701147112096,
+    "synthetic_pass_rate": 0.37706381079875056
+  },
+  "dino-whole-mlp": {
+    "matrix": [
+      [
+        4819,
+        150
+      ],
+      [
+        296,
+        4186
+      ]
+    ],
+    "real_rejection_rate": 0.030187160394445564,
+    "synthetic_pass_rate": 0.06604194556001784
+  },
+  "dino-whole-xgboost": {
+    "matrix": [
+      [
+        4815,
+        154
+      ],
+      [
+        2098,
+        2384
+      ]
+    ],
+    "real_rejection_rate": 0.030992151338297445,
+    "synthetic_pass_rate": 0.4680946006247211
+  },
+  "sdxl-whole-pretrained": {
+    "matrix": [
+      [
+        4830,
+        139
+      ],
+      [
+        4454,
+        28
+      ]
+    ],
+    "real_rejection_rate": 0.027973435298852888,
+    "synthetic_pass_rate": 0.9937527889335118
+  }
+}

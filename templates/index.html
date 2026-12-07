@@ -1,129 +1,35 @@
-<!DOCTYPE html>
-<html>
-<head>
-    <title>Deepfake-Aware Face Login</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
-</head>
-<body>
-    <h1>Deepfake-Aware Face Login</h1>
-    <p class="subtitle"><a href="/capture">Capture test photos for attack_tests.py</a></p>
-    <p class="subtitle">FaceNet checks who you are. Deep-Fake-Detector-v2 checks that the photo is real. A head-turn challenge checks that you are live.</p>
-
-    <div class="cards">
-        <div class="card">
-            <h2>Enroll</h2>
-            <p>Upload at least {{ min_photos }} clear photos of your face (one face per photo).</p>
-            <form action="/enroll" method="post" enctype="multipart/form-data">
-                <label>Name</label>
-                <input type="text" name="name" required>
-
-                <label>Photos</label>
-                <input type="file" name="photos" accept="image/*" multiple required>
-
-                <button type="submit">Enroll</button>
-            </form>
-        </div>
-
-        <div class="card">
-            <h2>Live Login (webcam)</h2>
-            <p>Look straight at the camera, then turn your head the way the page asks.</p>
-            <label>Name</label>
-            <input type="text" id="live-name">
-
-            <video id="video" autoplay playsinline muted></video>
-            <p id="prompt" class="prompt">Camera is off.</p>
-
-            <button type="button" id="camera-btn">Start camera</button>
-            <button type="button" id="live-btn" disabled>Start live login</button>
-
-            <form id="live-form" action="/verify_live" method="post">
-                <input type="hidden" name="name">
-                <input type="hidden" name="token">
-                <input type="hidden" name="straight">
-                <input type="hidden" name="turned">
-            </form>
-        </div>
-    </div>
-
-    <div class="cards">
-        <div class="card">
-            <h2>Photo Login (no liveness, testing only)</h2>
-            <p>Upload one photo to check against your enrolled face. Used to test the photo attack without the liveness challenge.</p>
-            <form action="/verify" method="post" enctype="multipart/form-data">
-                <label>Name</label>
-                <input type="text" name="name" required>
-
-                <label>Photo</label>
-                <input type="file" name="photo" accept="image/*" required>
-
-                <button type="submit">Login</button>
-            </form>
-        </div>
-    </div>
-
-    <script>
-        const video = document.getElementById("video");
-        const prompt = document.getElementById("prompt");
-        const liveBtn = document.getElementById("live-btn");
-        const form = document.getElementById("live-form");
-
-        const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
-
-        document.getElementById("camera-btn").onclick = async () => {
-            try {
-                video.srcObject = await navigator.mediaDevices.getUserMedia({ video: true });
-                prompt.textContent = "Camera ready.";
-                liveBtn.disabled = false;
-            } catch (error) {
-                prompt.textContent = "Could not open camera: " + error.message;
-            }
-        };
-
-        function grabFrame() {
-            // Not mirrored: the server's left/right math expects the raw camera image
-            const canvas = document.createElement("canvas");
-            canvas.width = video.videoWidth;
-            canvas.height = video.videoHeight;
-            canvas.getContext("2d").drawImage(video, 0, 0);
-            return canvas.toDataURL("image/jpeg", 0.92);
-        }
-
-        async function countdown(text, seconds) {
-            for (let i = seconds; i > 0; i--) {
-                prompt.textContent = `${text} ${i}...`;
-                await sleep(1000);
-            }
-        }
-
-        liveBtn.onclick = async () => {
-            const name = document.getElementById("live-name").value;
-            liveBtn.disabled = true;
-
-            const response = await fetch("/challenge", {
-                method: "POST",
-                body: new URLSearchParams({ name }),
-            });
-            const challenge = await response.json();
-
-            if (!response.ok) {
-                prompt.textContent = "Error: " + challenge.error;
-                liveBtn.disabled = false;
-                return;
-            }
-
-            await countdown("Look straight at the camera", 3);
-            const straight = grabFrame();
-
-            await countdown(`Now turn your head to your ${challenge.direction.toUpperCase()}`, 3);
-            const turned = grabFrame();
-
-            prompt.textContent = "Checking...";
-            form.elements["name"].value = name;
-            form.elements["token"].value = challenge.token;
-            form.elements["straight"].value = straight;
-            form.elements["turned"].value = turned;
-            form.submit();
-        };
-    </script>
-</body>
-</html>
+{% extends "base.html" %}
+{% block content %}
+<h1>Deepfake-aware face login</h1>
+<p>{{ detector_label }} screens images. FaceNet compares identity. Research prototype.</p>
+<section class="card live">
+    <h2>Live login</h2>
+    <p>Use your enrolled alias and follow a randomized camera challenge.</p>
+    <a class="action" href="{{ url_for('liveness') }}">Open live camera login</a>
+</section>
+{% if trial_station %}<p><a href="{{ url_for('trial_station') }}">Private trial checklist</a></p>{% endif %}
+<div class="cards">
+    {% if not (trial_station and request.args.get("kind") == "genuine") %}
+    <section class="card">
+        <h2>Enroll a face</h2>
+        <p>Choose {{ min_photos }} or more distinct, clear photos with one face per photo.</p>
+        <form action="{{ url_for('enroll') }}" method="post" enctype="multipart/form-data">
+            <label for="enroll-name">New alias</label><input id="enroll-name" name="name" required>
+            <label for="photos">Enrollment photos</label><input id="photos" type="file" name="photos" accept="image/*" multiple required>
+            <label><input type="checkbox" name="trial" value="genuine"> Record this consented enrollment trial locally</label>
+            <button>Enroll</button>
+        </form>
+    </section>
+    {% endif %}
+    <section class="card">
+        <h2 id="photo-login">Photo login · testing only</h2>
+        <p>Checks one photo against the enrolled face. This test has no liveness challenge.</p>
+        <form action="{{ url_for('verify') }}" method="post" enctype="multipart/form-data">
+            <label for="photo-name">Enrolled alias</label><input id="photo-name" name="name" required>
+            <label for="photo">Test photo</label><input id="photo" type="file" name="photo" accept="image/*" required>
+            {% include "trial_kind.html" %}
+            <button>Test photo login</button>
+        </form>
+    </section>
+</div>
+{% endblock %}

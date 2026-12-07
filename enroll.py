@@ -1,5 +1,7 @@
 
+import os
 import sys
+import tempfile
 
 import torch
 import torch.nn.functional as F
@@ -7,18 +9,18 @@ from PIL import Image
 
 from face_utils import (
     ENROLL_DIR,
-    FAKE_THRESHOLD,
     clean_name,
     get_embedding,
-    get_fake_score,
     preprocess,
 )
 
 
+from detector_runtime import screen_image
+
 MIN_PHOTOS = 3
 
 
-def enroll_user(name, images):
+def enroll_user(name, images, *, evidence=None):
     # Enrollment flow:
     # 1. find the face in each photo
     # 2. skip photos the detector thinks are deepfakes
@@ -35,24 +37,28 @@ def enroll_user(name, images):
     messages = []
 
     for i, image in enumerate(images, start=1):
+        row = {"frame": i, "size": list(image.size)}
+        if evidence is not None:
+            evidence.append(row)
         try:
             face, cropped = preprocess(image)
         except ValueError as error:
+            row["reason"] = "localization"
             messages.append(f"Photo {i}: skipped ({error})")
             continue
 
-        fake_score = get_fake_score(cropped)
-
-        if fake_score >= FAKE_THRESHOLD:
-            messages.append(
-                f"Photo {i}: skipped (deepfake score {fake_score:.2f})"
-            )
+        screen = screen_image(image, cropped)
+        row.update(score=screen.score, threshold=screen.threshold)
+        if screen.rejected:
+            row["reason"] = "synthetic_screen"
+            messages.append(f"Photo {i}: skipped (deepfake score {screen.score:.2f})" if screen.detector == "incumbent"
+                            else f"Photo {i}: skipped. {screen.describe()}")
             continue
 
         embeddings.append(get_embedding(face))
-        messages.append(
-            f"Photo {i}: accepted (deepfake score {fake_score:.2f})"
-        )
+        row["reason"] = "accepted"
+        messages.append(f"Photo {i}: accepted (deepfake score {screen.score:.2f})" if screen.detector == "incumbent"
+                        else f"Photo {i}: accepted. {screen.describe()}")
 
     if len(embeddings) < MIN_PHOTOS:
         messages.append(
@@ -64,7 +70,14 @@ def enroll_user(name, images):
     template = torch.stack(embeddings).mean(dim=0)
     template = F.normalize(template, dim=0)
 
-    torch.save(template, path)
+    # Publish a complete template once, including when two requests use the same alias.
+    with tempfile.NamedTemporaryFile(dir=ENROLL_DIR) as handle:
+        torch.save(template, handle)
+        handle.flush()
+        try:
+            os.link(handle.name, path)
+        except FileExistsError:
+            return False, [f"{name} is already enrolled."]
 
     messages.append(f"Enrolled {name} using {len(embeddings)} photos.")
     return True, messages

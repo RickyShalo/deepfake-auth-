@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Camera login{% endblock %}
+{% block scripts %}<script defer src="{{ url_for('static', filename='liveness.js') }}"></script>{% endblock %}
+{% block content %}
+<h1>Camera login</h1>
+<p>{{ detector_label }} · Research prototype</p>
+<div class="card">
+    <label for="name">Enrolled alias</label><input id="name" required>
+    <label for="mode">Camera check</label>
+    <select id="mode">
+        <option value="challenge">{{ 'Head-turn challenge (yaw research)' if gesture == 'yaw' else 'Head-tilt challenge' }}</option>
+        <option value="photo" {{ "selected" if trial_station and request.args.get("mode")=="photo" }}>Photo only · no liveness (testing)</option>
+    </select>
+    {% if pair_check %}<p>Research setting: live login also compares identity between the two frames.</p>{% endif %}
+    {% include "trial_kind.html" %}
+    <label><input id="timer" type="checkbox"> Give me three seconds to pose before each capture</label>
+    <video id="preview" aria-label="Unmirrored camera preview" muted playsinline autoplay hidden></video>
+    <p id="status" role="status" aria-live="polite" aria-atomic="true"></p>
+    <button type="button" id="step">Start camera</button>
+    <button type="button" id="cancel" class="secondary" hidden>Cancel camera</button>
+    <form id="capture" method="post" action="{{ url_for('finish_challenge') }}" enctype="multipart/form-data">
+        <input type="file" name="neutral" hidden>
+        <input type="file" name="response" hidden>
+    </form>
+</div>
+{% if trial_station %}<p><a href="{{ url_for('trial_station') }}">Return to the trial checklist</a></p>{% endif %}
+<p><a href="{{ url_for('index') }}">Back to home</a></p>
+{% endblock %}

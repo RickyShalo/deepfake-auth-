@@ -1,67 +1,131 @@
-
+"""Single transaction path for one-frame verification and live challenges."""
+import math
+import pickle
 import sys
+from zipfile import BadZipFile
 
 import torch
-import torch.nn.functional as F
 from PIL import Image
+from torch.nn.functional import cosine_similarity
 
-from face_utils import (
-    ENROLL_DIR,
-    FAKE_THRESHOLD,
-    MATCH_THRESHOLD,
-    clean_name,
-    get_embedding,
-    get_fake_score,
-    preprocess,
-)
+from detector_runtime import screen_image
+from face_utils import ENROLL_DIR, MATCH_THRESHOLD, clean_name, face_observation, get_embedding
+from outcome import Outcome
+
+PAIR_THRESHOLD = 0.50
+YAW_NEUTRAL = 0.15
+YAW_CHANGE = 0.25
 
 
-def verify_user(name, image):
-    # Login is accepted only if the photo is NOT flagged as a deepfake
-    # AND the face matches the enrolled template
+def tilt_matches(start, end, direction):
+    directed_change = (end - start) * (-1 if direction == "left" else 1)
+    return abs(start) <= 10 and directed_change >= 12
+
+
+def load_template(path):
+    template = torch.load(path, map_location="cpu", weights_only=True)
+    if (not isinstance(template, torch.Tensor) or template.shape != (512,)
+            or not template.is_floating_point() or not torch.isfinite(template).all()
+            or not 0 < template.norm().item() < math.inf):
+        raise ValueError("Invalid enrollment template.")
+    return template
+
+
+def authenticate(name, first, *, response=None, direction=None, gesture="roll", pair_check=False):
     name = clean_name(name)
+    live = response is not None
+    if gesture not in {"roll", "yaw"} or (live and direction not in {"left", "right"}):
+        raise ValueError("Unknown challenge configuration.")
     path = ENROLL_DIR / f"{name}.pt"
+    images = (first, response) if live else (first,)
+    frames, messages, embeddings = [], [], []
+    template = None
 
-    if not path.exists():
-        return False, [f"{name} is not enrolled."]
+    for index, image in enumerate(images):
+        prefix = ("Starting frame — " if index == 0 else "Response frame — ") if live else ""
+        row = {"size": list(image.size)}
+        frames.append(row)
 
-    try:
-        face, cropped = preprocess(image)
-    except ValueError as error:
-        return False, [f"Rejected: {error}"]
+        def finish_frame(reason, *lines):
+            row["reason"] = reason
+            messages.extend(prefix + line for line in lines)
+            return Outcome(reason, messages, frames)
 
-    # Step 1: deepfake check
-    fake_score = get_fake_score(cropped)
+        if index == 0 and not path.is_file():
+            return finish_frame("unknown_enrollment", f"{name} is not enrolled.")
+        try:
+            face, crop, roll, yaw = face_observation(image, yaw=live and gesture == "yaw")
+        except ValueError as error:
+            return finish_frame("localization", f"Rejected: {error}")
+        try:
+            screen = screen_image(image, crop)
+        except (OSError, RuntimeError, ValueError):
+            return finish_frame("model_unavailable", "Screen unavailable. Check the verified offline model files.")
+        row.update(score=screen.score, threshold=screen.threshold, tilt_degrees=roll)
+        if yaw is not None:
+            row["yaw"] = yaw
+        if screen.rejected:
+            return finish_frame("synthetic_screen", "Rejected: photo looks like a deepfake.", screen.describe())
 
-    if fake_score >= FAKE_THRESHOLD:
-        return False, [
-            "Rejected: photo looks like a deepfake.",
-            f"Deepfake score: {fake_score:.4f} (limit {FAKE_THRESHOLD})",
-        ]
+        if template is None:
+            try:
+                template = load_template(path)
+            except (OSError, RuntimeError, ValueError, EOFError, IndexError, pickle.UnpicklingError, BadZipFile):
+                return finish_frame("template_unavailable", screen.describe(), "Enrollment template could not be read.")
+        try:
+            embedding = get_embedding(face)
+        except (OSError, RuntimeError):
+            return finish_frame("model_unavailable", screen.describe(), "Identity model unavailable. Check offline setup.")
+        similarity = cosine_similarity(template, embedding, dim=0).item()
+        if not math.isfinite(similarity):
+            return finish_frame("identity", screen.describe(), "Rejected: could not measure identity similarity.")
+        row["cosine"] = similarity
+        scores = (screen.describe(), f"Cosine similarity: {similarity:.4f} (need {MATCH_THRESHOLD})")
+        if similarity < MATCH_THRESHOLD:
+            return finish_frame("identity", "Rejected: face does not match.", *scores)
+        row["reason"] = "accepted"
+        messages.extend(prefix + line for line in scores)
+        if live and pair_check:
+            embeddings.append(embedding)
 
-    # Step 2: face verification
-    template = torch.load(path)
-    similarity = F.cosine_similarity(
-        template, get_embedding(face), dim=0
-    ).item()
+    if not live:
+        return Outcome("accepted", [f"Accepted: welcome back, {name}!"] + messages, frames)
 
-    messages = [
-        f"Deepfake score: {fake_score:.4f} (limit {FAKE_THRESHOLD})",
-        f"Cosine similarity: {similarity:.4f} (need {MATCH_THRESHOLD})",
-    ]
+    if gesture == "roll":
+        start, end = (row["tilt_degrees"] for row in frames)
+        moved = tilt_matches(start, end, direction)
+        messages.append(f"Head tilt: {start:.1f}° to {end:.1f}° (change {end-start:+.1f}°).")
+        instruction = "start upright and tilt in the prompted direction."
+    else:
+        start, end = (row["yaw"] for row in frames)
+        change = (end - start) * (1 if direction == "left" else -1)
+        moved = abs(start) <= YAW_NEUTRAL and change >= YAW_CHANGE
+        messages.append(f"Head turn: {start:.3f} to {end:.3f} (directed change {change:+.3f}; need {YAW_CHANGE}).")
+        instruction = "start facing forward and turn in the prompted direction."
 
-    if similarity >= MATCH_THRESHOLD:
-        return True, [f"Accepted: welcome back, {name}!"] + messages
+    pair = None
+    if pair_check:
+        value = cosine_similarity(*embeddings, dim=0).item()
+        if math.isfinite(value):
+            pair = value
+            messages.append(f"Cross-frame cosine similarity: {pair:.4f} (need {PAIR_THRESHOLD}).")
+    if not moved:
+        return Outcome("motion", ["Challenge failed: " + instruction] + messages, frames, pair)
+    if pair_check and (pair is None or pair < PAIR_THRESHOLD):
+        return Outcome("cross_frame_identity", ["Rejected: cross-frame identity check failed."] + messages, frames, pair)
+    return Outcome("accepted", [f"Challenge passed: welcome back, {name}!"] + messages, frames, pair)
 
-    return False, ["Rejected: face does not match."] + messages
+
+def verify_user(name, image, *, evidence=None):
+    """Tuple interface used by the preserved benchmarks and command line."""
+    result = authenticate(name, image)
+    if evidence is not None:
+        evidence.extend(result.frames)
+    return result.passed, result.messages
 
 
 if __name__ == "__main__":
-    # Usage: python verify.py <name> photo.jpg
     if len(sys.argv) != 3:
-        print("Usage: python verify.py <name> <photo>")
-        sys.exit(1)
-
-    success, messages = verify_user(sys.argv[1], Image.open(sys.argv[2]))
-
-    print("\n".join(messages))
+        sys.exit("Usage: python verify.py <name> <photo>")
+    with Image.open(sys.argv[2]) as photo:
+        print("\n".join(authenticate(sys.argv[1], photo).messages))

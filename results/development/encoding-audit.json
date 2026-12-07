@@ -1,0 +1,116 @@
+{
+  "train/1": {
+    "n": 39234,
+    "p10_median_p90_bytes": [
+      24066.0,
+      28322.5,
+      33896.700000000004
+    ],
+    "profiles": [
+      {
+        "width": 256,
+        "height": 256,
+        "format": "JPEG",
+        "mode": "RGB",
+        "jpeg_sampling": 2,
+        "quantization_sha256": "c3e17d917125326c43d0721a954c15367c4d46a507a5361604c880f6b265b527",
+        "n": 39234
+      }
+    ]
+  },
+  "train/0": {
+    "n": 49601,
+    "p10_median_p90_bytes": [
+      24058.0,
+      28738.0,
+      34117.0
+    ],
+    "profiles": [
+      {
+        "width": 256,
+        "height": 256,
+        "format": "JPEG",
+        "mode": "RGB",
+        "jpeg_sampling": 2,
+        "quantization_sha256": "c3e17d917125326c43d0721a954c15367c4d46a507a5361604c880f6b265b527",
+        "n": 49601
+      }
+    ]
+  },
+  "calibration/1": {
+    "n": 4483,
+    "p10_median_p90_bytes": [
+      23937.4,
+      28041.0,
+      33596.6
+    ],
+    "profiles": [
+      {
+        "width": 256,
+        "height": 256,
+        "format": "JPEG",
+        "mode": "RGB",
+        "jpeg_sampling": 2,
+        "quantization_sha256": "c3e17d917125326c43d0721a954c15367c4d46a507a5361604c880f6b265b527",
+        "n": 4483
+      }
+    ]
+  },
+  "comparison/1": {
+    "n": 4482,
+    "p10_median_p90_bytes": [
+      23903.5,
+      28060.5,
+      33729.0
+    ],
+    "profiles": [
+      {
+        "width": 256,
+        "height": 256,
+        "format": "JPEG",
+        "mode": "RGB",
+        "jpeg_sampling": 2,
+        "quantization_sha256": "c3e17d917125326c43d0721a954c15367c4d46a507a5361604c880f6b265b527",
+        "n": 4482
+      }
+    ]
+  },
+  "comparison/0": {
+    "n": 4969,
+    "p10_median_p90_bytes": [
+      24098.6,
+      28725.0,
+      34010.2
+    ],
+    "profiles": [
+      {
+        "width": 256,
+        "height": 256,
+        "format": "JPEG",
+        "mode": "RGB",
+        "jpeg_sampling": 2,
+        "quantization_sha256": "c3e17d917125326c43d0721a954c15367c4d46a507a5361604c880f6b265b527",
+        "n": 4969
+      }
+    ]
+  },
+  "calibration/0": {
+    "n": 4969,
+    "p10_median_p90_bytes": [
+      24061.4,
+      28736.0,
+      33954.8
+    ],
+    "profiles": [
+      {
+        "width": 256,
+        "height": 256,
+        "format": "JPEG",
+        "mode": "RGB",
+        "jpeg_sampling": 2,
+        "quantization_sha256": "c3e17d917125326c43d0721a954c15367c4d46a507a5361604c880f6b265b527",
+        "n": 4969
+      }
+    ]
+  }
+}

@@ -1,10 +1,13 @@
 .venv/
+/.runtime/
 samples/
 __pycache__/
 *.pyc
 .DS_Store
 .env
-attacks/
-datasets/
-enrollments/*.pt
-!enrollments/boogie2988.pt
+
+/results/private-trials/
+/enrollments/
+/attacks/
+/consent/
+/consent-forms/
