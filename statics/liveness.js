@@ -4,16 +4,30 @@ const cancel = element("cancel"), nameInput = element("name"), mode = element("m
 const trial = element("trial"), optIn = element("opt_in"), sourceUnit = element("source_unit");
 const timer = element("timer"), form = element("capture");
 const neutral = form.elements.neutral, response = form.elements.response, liveAction = form.action;
+const poseGuide = window.createPoseGuide?.(preview);
 let stage = "start", generation = 0, challengeId = null, startRequest = null;
 let addedFields = [];
 
+function showStep(index, direction = "") {
+    const guide = element("login-guide");
+    if (!guide) return;
+    guide.hidden = mode.value === "photo";
+    [...guide.children].forEach((item, i) => {
+        if (i === index) item.setAttribute("aria-current", "step");
+        else item.removeAttribute("aria-current");
+    });
+    element("screen").dataset.direction = direction;
+}
+
 function initialStatus() {
+    showStep(0);
     statusText.textContent = mode.value === "photo"
         ? "Single-frame test. The camera will capture one photo without a liveness challenge."
-        : "Live login captures a starting frame, then a response to a random prompt.";
+        : "Use even lighting and keep the camera still.";
 }
 
 function releaseCamera() {
+    poseGuide?.stop();
     if (preview.srcObject) preview.srcObject.getTracks().forEach(track => track.stop());
     preview.srcObject = null;
     preview.hidden = true;
@@ -42,7 +56,9 @@ function reset(message) {
     addedFields = [];
     lockSettings(false);
     if (optIn) optIn.checked = false;
+    else trial.value = "";
     stage = "start";
+    showStep(0);
     cancel.hidden = true;
     step.disabled = false;
     step.textContent = "Restart camera";
@@ -58,6 +74,9 @@ async function captureFile(field, attempt) {
         }
     }
     if (attempt !== generation) return;
+    if (preview.videoWidth * preview.videoHeight > 24000000) {
+        throw new Error("Frame exceeds 24 megapixels. Choose a lower camera resolution and retry.");
+    }
     const canvas = document.createElement("canvas");
     canvas.width = preview.videoWidth;
     canvas.height = preview.videoHeight;
@@ -70,21 +89,34 @@ async function captureFile(field, attempt) {
     const transfer = new DataTransfer();
     transfer.items.add(new File([blob], field.name + ".png", {type: "image/png"}));
     field.files = transfer.files;
+    if (field === neutral && mode.value === "challenge") return poseGuide?.anchor(canvas);
 }
 
 function submit() {
     stage = "submitting";
-    challengeId = null;  // The pending verification consumes it.
+    showStep(-1);
     releaseCamera();
     cancel.hidden = true;
     statusText.textContent = "Capture complete. Verifying…";
     form.submit();
+    challengeId = null;  // Only a successful handoff can consume the prompt.
+}
+
+function cancelCapture() {
+    reset("Camera canceled. Start again when ready.");
+    step.focus();
 }
 
 mode.addEventListener("change", initialStatus);
 initialStatus();
-cancel.addEventListener("click", () => { reset("Camera canceled. Start again when ready."); step.focus(); });
-window.addEventListener("pagehide", () => reset("Camera stopped. Restart when ready."));
+cancel.addEventListener("click", cancelCapture);
+window.addEventListener("keydown", event => {
+    if (event.key === "Escape" && !cancel.hidden) cancelCapture();
+});
+window.addEventListener("pagehide", () => {
+    reset("Camera stopped. Restart when ready.");
+    nameInput.value = "";
+});
 step.addEventListener("click", async () => {
     if (step.disabled || stage === "submitting") return;
     const attempt = generation;
@@ -102,11 +134,22 @@ step.addEventListener("click", async () => {
             });
             if (attempt !== generation) { stream.getTracks().forEach(track => track.stop()); return; }
             preview.srcObject = stream;
+            for (const track of stream.getTracks()) {
+                track.addEventListener("ended", () => {
+                    if (preview.srcObject === stream) {
+                        reset("Camera disconnected. Check your device and restart the camera.");
+                        step.focus();
+                    }
+                });
+            }
             preview.hidden = false;
             await preview.play();
             if (attempt !== generation) return;
             stage = "neutral";
-            statusText.textContent = "Camera " + preview.videoWidth + " × " + preview.videoHeight + ". Face forward with your head upright.";
+            showStep(1);
+            poseGuide?.show("start");
+            statusText.textContent = "Face forward with your head upright." +
+                (mode.value === "photo" ? " Photo test only." : "");
             step.textContent = mode.value === "photo" ? "Capture and verify" : "Capture starting position";
             return;
         }
@@ -115,7 +158,7 @@ step.addEventListener("click", async () => {
             if (attempt === generation) submit();
             return;
         }
-        await captureFile(neutral, attempt);
+        const startPose = await captureFile(neutral, attempt);
         if (attempt !== generation) return;
         const fields = [["name", nameInput.value], ["trial", trial.value], ["capture_mode", "camera"]];
         if (optIn) fields.push(["source_unit", sourceUnit.value], ["opt_in", optIn.checked ? "yes" : ""]);
@@ -137,23 +180,41 @@ step.addEventListener("click", async () => {
         startRequest = new AbortController();
         statusText.textContent = "Starting frame captured. Requesting your prompt…";
         const reply = await fetch("/liveness/start", {method: "POST", body: data, signal: startRequest.signal});
-        if (!reply.ok) throw new Error("Could not start the challenge. Check the recording fields and retry.");
+        if (!reply.ok) {
+            const problem = reply.headers?.get("content-type")?.includes("application/json") ? await reply.json() : null;
+            throw new Error(problem?.error || "Could not start the challenge. Check the recording fields and retry.");
+        }
         const prompt = await reply.json();
         if (attempt !== generation) return;
+        if (!prompt.id || !["roll", "yaw"].includes(prompt.gesture) || !["left", "right"].includes(prompt.direction)) {
+            throw new Error("The camera prompt is incomplete. Restart the camera.");
+        }
         challengeId = prompt.id;
         startRequest = null;
         stage = "response";
+        showStep(2, prompt.gesture === "roll" ? prompt.direction : "");
+        poseGuide?.show(prompt.gesture, prompt.direction, startPose);
         statusText.textContent = (prompt.gesture === "yaw"
             ? "Turn your head to your own " + prompt.direction
-            : "Tilt the top of your head toward the " + prompt.direction + " edge of this preview") +
+            : "Tilt toward the " + prompt.direction + " edge of the preview. Aim for 18° of change (12° minimum)") +
             ". Capture within 45 seconds.";
         step.textContent = "Capture and verify";
     } catch (error) {
         if (attempt === generation) {
-            reset(error.name === "NotAllowedError" ? "Camera permission denied. Allow camera access and retry." : error.message);
+            const messages = {
+                NotAllowedError: "Camera permission denied. Allow camera access and retry.",
+                NotFoundError: "No camera found. Connect a camera and retry.",
+                NotReadableError: "Camera inaccessible. Close other camera apps and retry.",
+                TypeError: "Capture interrupted. Check the server and browser, then retry."
+            };
+            reset(messages[error.name] || error.message);
             step.focus();
         }
     } finally {
-        if (attempt === generation && stage !== "submitting") step.disabled = false;
+        if (attempt === generation && stage !== "submitting") {
+            step.disabled = false;
+            // Disabling the capture button can drop keyboard focus while waiting.
+            if (document.activeElement === document.body) step.focus();
+        }
     }
 });

@@ -2,7 +2,7 @@ name: Python 3.11 compatibility
 
 on:
   push:
-    branches: [main, codex/python311-compatibility]
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -40,4 +40,28 @@ jobs:
       - run: python setup.py --models
       - run: python setup.py --check
       - run: python research/platforms/check_cpu.py
-      - run: python research/integration/test_transactions.py
+      - name: Check the classroom login without private observer assets
+        run: python -B -m research.phase8 --check-login
+      - name: Verify the optional OpenCV wheel on this platform
+        run: |
+          python -m pip install --no-deps --only-binary=:all: --target .runtime/phase6/lib opencv-python-headless==4.11.0.86
+          python -c "import sys; sys.path.insert(0, '.runtime/phase6/lib'); import cv2; print(cv2.__version__)"
+      - name: Run camera-free checks with constructed inputs
+        run: >-
+          python -B -m unittest
+          research.platforms.test_devices research.platforms.test_rehearsal
+          research.integration.test_transactions research.integration.test_pose research.integration.test_audit
+          research.integration.test_explanation research.integration.test_reassessment
+          research.phase8.test_web research.phase8.test_worker.Protocol
+          research.phase8.test_quantum research.phase8.test_platform
+      - name: Test the camera controller with simulated devices
+        run: node --test research/milestone/check_capture.js research/integration/check_enrollment.js research/integration/check_pose.js
+      - name: Check enrollment and live login in headless Firefox
+        if: runner.os == 'Linux'
+        env:
+          PYTHON: python
+        run: |
+          # The hosted Ubuntu image includes Firefox and Node 22+.
+          firefox --headless --version
+          node -e "require('node:assert').ok(Number(process.versions.node.split('.')[0]) >= 22)"
+          node research/integration/browser.mjs

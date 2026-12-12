@@ -7,7 +7,11 @@ from pathlib import Path
 from zipfile import ZipFile
 
 from inventory import CACHE, RESULT
-from reserve_external import ARCHIVE_MD5
+ARCHIVE_MD5 = {
+    'Real.tar': '72379bcecf6382d7999cce59b33dfcdc',
+    'ADM.tar': '8a047a474f411d14309932d04ab14c2d',
+    'stable_diffusion_v_2_1_text2img_p0g5.tar': '55bd322166cfdb3bda9aa05cb5a545aa',
+}
 
 
 def main():

@@ -9,7 +9,8 @@ from pathlib import Path
 
 import torch
 from huggingface_hub import snapshot_download
-from transformers import AutoModelForImageClassification, CLIPImageProcessor, pipeline
+from transformers import AutoModelForImageClassification, CLIPImageProcessor
+from outcome import score_text
 
 ROOT = Path(__file__).resolve().parent
 LOCK = json.loads((ROOT / "results/development/locked.json").read_text(encoding="utf-8"))
@@ -37,6 +38,8 @@ def verify_digest(path, expected):
 
 @lru_cache(maxsize=1)
 def incumbent_pipeline():
+    from transformers import pipeline
+
     folder = Path(snapshot_download("prithivMLmods/Deep-Fake-Detector-v2-Model",
                                     revision=INCUMBENT_REVISION, local_files_only=True))
     expected = json.loads((ROOT / "results/validation/weights.json").read_text(encoding="utf-8"))
@@ -87,8 +90,8 @@ class Screen:
 
     def describe(self):
         if self.detector == "community":
-            return f"Community Forensics raw logit: {self.score:.6f} (reject at ≥ {self.threshold:.8f})"
-        return f"Deepfake score: {self.score:.4f} (limit {self.threshold})"
+            return f"Community Forensics raw logit: {score_text(self.score, self.threshold, 6)} (reject at ≥ {self.threshold})"
+        return f"Deepfake score: {score_text(self.score, self.threshold)} (limit {self.threshold})"
 
 
 def screen_image(image, cropped, detector=None):
@@ -100,7 +103,8 @@ def screen_image(image, cropped, detector=None):
     elif name == "community":
         processor, model, device = community_model()
         with torch.inference_mode():
-            pixels = processor(images=image.convert("RGB"), return_tensors="pt").pixel_values
+            # The pinned CLIP processor converts non-RGB inputs and reuses RGB unchanged.
+            pixels = processor(images=image, return_tensors="pt").pixel_values
             result = Screen(name, model(pixel_values=pixels.to(device)).logits.item(), THRESHOLD)
     else:
         raise ValueError("Unknown detector.")

@@ -15,8 +15,13 @@ def record(kind, route, detector, outcome, *, direction=None, source_unit=None, 
     if kind not in KINDS:
         return None
     trial_id = token_hex(6)
+    # Preserve the historical opt-in scope. Poses observed before a screen
+    # outage can appear on the result page but do not enter the private log.
+    frames = [frame if "score" in frame else
+              {k: v for k, v in frame.items() if k not in ("tilt_degrees", "yaw")}
+              for frame in outcome.frames]
     row = dict(id=trial_id, kind=kind, route=route, detector=detector,
-               passed=outcome.passed, reason=outcome.reason, frames=outcome.frames, direction=direction)
+               passed=outcome.passed, reason=outcome.reason, frames=frames, direction=direction)
     row.update(source_unit=source_unit, acquisition=acquisition,
                liveness=("not_applicable" if route != "challenge" else
                          "passed" if outcome.passed or outcome.reason == "cross_frame_identity" else
@@ -47,19 +52,37 @@ def trial_log_path():
 
 
 def read_notes(path):
-    return json.loads(path.read_text()) if path.exists() else {}
+    notes = json.loads(path.read_text()) if path.exists() else {}
+    if not isinstance(notes, dict):
+        raise ValueError("Private trial notes must be a JSON object.")
+    return notes
 
 
 def load_trials(path=None):
     path = trial_log_path() if path is None else path
     with LOCK:
         rows = [json.loads(line) for line in path.read_text().splitlines() if line.strip()] if path.exists() else []
+    # Validate the shared row structure before counting anything. Earlier logs
+    # lack the optional gesture and pair fields, which keep their defaults.
+    for row in rows:
+        if (not isinstance(row, dict)
+                or not all(isinstance(row.get(k), str) and row[k]
+                           for k in ("id", "kind", "route", "detector", "reason"))
+                or row["kind"] not in KINDS
+                or not isinstance(row.get("passed"), bool)
+                or not isinstance(row.get("frames"), list)
+                or not all(isinstance(frame, dict) for frame in row["frames"])):
+            raise ValueError("Malformed private trial record.")
     ids = {row["id"] for row in rows}
     if len(ids) != len(rows):
         raise ValueError("Duplicate trial IDs in private log.")
     annotations = read_notes(path.with_name("annotations.json"))
     if annotations.keys() - ids:
         raise ValueError("A private provenance note refers to a missing trial.")
+    for note in annotations.values():
+        if (not isinstance(note, dict) or not isinstance(note.get("observed_kind"), str)
+                or not isinstance(note.get("note"), str)):
+            raise ValueError("Malformed private provenance note.")
     for row in rows:
         note = annotations.get(row["id"])
         medium = note["observed_kind"] if note is not None else row["kind"]

@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DSC 4354 · Deepfake Auth · Presenter sheet</title>
+<style>
+@page { size:letter; margin:.5in }
+* { box-sizing:border-box }
+body { max-width:7.5in; margin:1rem auto; padding:0 .1in; font:11pt/1.34 system-ui,sans-serif; color:#163836 }
+h1,h2,p { margin:0 } h1 { font-size:21pt } h2 { font-size:13pt; color:#145b49 }
+section { padding:8pt 0; border-top:1px solid #90b9b2 }
+header { margin-bottom:8pt } header p { font-weight:700; letter-spacing:.08em }
+p { margin-top:4pt } b,a { color:#124d43 }
+code { font: .94em ui-monospace,monospace; overflow-wrap:anywhere }
+aside { padding:7pt 10pt; background:#e7f4ef; border-left:3pt solid #266a57 }
+@media print {body { margin:0; padding:0; max-width:none; font-size:10pt; line-height:1.24 } section {padding:6pt 0} h2 {font-size:12pt} h1 {font-size:19pt} }
+</style>
+</head>
+<body>
+<header><p>DSC 4354 &nbsp; / &nbsp; PART 3 &nbsp; / &nbsp; SUPERVISED DEMO</p>
+<h1>Which check decided the login?</h1></header>
+<aside>
+<b>All presenters</b> · Confirm consent, display and temporary storage. Prepare both recordings privately. Leave the participant unenrolled. Use an alias. Keep trial saving off.
+<p>Activate the prepared Python 3.11 environment. Resolve login errors before presenting.</p>
+<p><code>python -B -m research.phase8 --check-login</code> &nbsp; then &nbsp; <code>python -B -m research.phase8</code></p>
+<p>Open <code>http://127.0.0.1:5088/</code>. Keep this server running. See the <a href="PHASE8.md">station guide</a> for setup.</p>
+</aside>
+<section><h2>Presenter 1 · Enrollment and identity (20) · Live success (5)</h2>
+<p>Enroll on the spot with three distinct photos. Show the accepted count. Use the front and slight turn guides. Replace poor photos. Explain how FaceNet, pretrained on VGGFace2, maps a 160 × 160 face to 512 values. The template is the normalized mean. Each submitted frame needs cosine ≥ 0.60.</p>
+<p>Continue to live login. Start upright, capture, then tilt as prompted. Align the white eye line with the dashed target. Green suggests capture. The guide aims for 18°. The verifier requires a start within ±10° and ≥ 12° directed change in a one-use 45-second challenge. Show the actual result.</p></section>
+<section><h2>Presenter 2 · Detection (15) · Models (10) · Prerecorded fake (5)</h2>
+<p>Use the same alias and live route. Present the consented synthetic recording of the enrollee. Show exactly where it stopped. Only a synthetic-screen rejection demonstrates detection.</p>
+<p>MTCNN needs one usable face at ≥ 0.95. Pretrained Community Forensics ViT-S screens the original RGB frame with a 384 × 384 crop before identity. A logit ≥ 5.499437332153321 stops login. The team calibrated for 1% false alarms on development images. Training used about 2.7 million generated images and a similar number of real ones. Texture or background may contribute. A score cannot explain its own cause.</p></section>
+<section><h2>Presenter 3 · Attack evaluation (10) · Prerecorded real (5)</h2>
+<p>Present an authentic recording of the same person. Show whether both frames passed screening and identity before motion. Only a motion stop demonstrates replay rejection by the challenge. Report accepted replays and detector misses. Rehearse a wrong-person control.</p>
+<p><b>For every attempt</b> give the medium, first outcome, retries, measured scores and cutoffs, requested direction and signed change if reached, first stop and skipped checks. Cancel interrupted prompts. Retry with a fresh prompt. Two frames cannot prove continuous presence.</p></section>
+<section><h2>After grading · Optional replay · Presenters 1 and 3</h2>
+<p>Before the session run <code>python -B -m research.phase8 --check-observer</code>. If unavailable, skip research. Otherwise open “Who’s here now?” Confirm consent. Take three new references. Record, step away and return. Clear and repeat with a different person, then with nobody returning.</p>
+<p>Read history, current support and current match. Compare predicted and measured position. Retention weights older evidence. A mismatch identifies nobody. The team’s observer uses pretrained YuNet and SFace. Simple reset had fewer stale matches in a small constructed study. Webcam accuracy remains unknown.</p>
+<p><b>Simulation</b> · On a usable slot expand the Hadamard test. Seven data qubits represent 128 SFace values. One auxiliary qubit gives cosine = 2P(0) − 1. Sample at 16 and 4,096 shots. Standard error falls 16-fold. No hardware or extra login evidence.</p></section>
+<aside><b>Finish</b> · Clear the replay, close camera views and stop the server with Ctrl-C. Normal exit removes temporary enrollments. Keep media and logs private.</aside>
+</body>
+</html>

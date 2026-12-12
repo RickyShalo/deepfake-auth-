@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="340" height="218" viewBox="0 0 340 218" fill="none">
+  <defs>
+    <pattern id="dots" width="12" height="12" x="2" y="1" patternUnits="userSpaceOnUse">
+      <circle cx="6" cy="6" r=".85" fill="#bdf5cf" opacity=".23"/>
+    </pattern>
+    <linearGradient id="ink" x1="0" x2="0" y1="0" y2="1">
+      <stop stop-color="#bdf5cf" stop-opacity=".43"/>
+      <stop offset=".39" stop-color="#bdf5cf" stop-opacity=".96"/>
+      <stop offset=".72" stop-color="#bdf5cf" stop-opacity=".75"/>
+      <stop offset="1" stop-color="#bdf5cf" stop-opacity=".37"/>
+    </linearGradient>
+    <g id="side" stroke="url(#ink)" stroke-width="1">
+      <path d="M170 18C119 18 96 48 104 100C107 124 109 146 121 162C142 188 154 197 170 197
+        M104 99Q98 92 98 102T105 127Q107 131 109 128"/>
+      <path d="M170 24Q129 24 114 52M170 32Q128 32 109 64M170 40Q126 40 105 76
+        M170 48Q125 47 104 84M170 56C141 54 122 59 104 89
+        M170 65C148 65 127 60 104 96M170 74C151 73 127 65 106 103
+        M170 83C142 74 132 74 107 109M170 92Q139 72 118 97L108 116
+        M170 102Q142 83 122 101L109 122M170 111Q145 94 124 107L110 128
+        M170 120C154 108 134 99 111 134M170 129C150 119 135 103 113 140
+        M170 138C146 131 135 110 115 147M170 145C136 139 135 117 118 154
+        M170 152Q152 154 135 140Q128 136 121 160M170 159Q147 163 132 149L126 167
+        M170 167Q153 170 136 157L132 173M170 175Q151 177 140 167L139 180
+        M170 183Q151 184 145 176L146 186M170 190L154 190"/>
+      <path opacity=".7" d="M170 18C143 23 118 30 112 76Q109 94 118 111Q114 152 133 176
+        M170 18Q129 33 125 78Q119 91 127 103Q115 157 144 185
+        M170 18Q140 38 137 76Q132 89 136 101Q131 124 139 142Q135 178 155 193
+        M170 18Q150 44 149 78Q146 91 149 108Q144 124 148 136Q152 145 150 156Q150 185 162 196
+        M170 18Q158 42 160 80Q162 103 158 126L160 134Q158 153 161 168L166 197"/>
+      <path stroke="#bbf6d6" opacity=".55" d="M138 95L170 125L149 154L138 95H170M149 154H170"/>
+    </g>
+  </defs>
+  <rect x="8" y="12" width="324" height="194" fill="url(#dots)"/>
+  <use href="#side"/>
+  <use href="#side" transform="translate(340 0) scale(-1 1)"/>
+  <g fill="#d8ffbe" stroke="#0f3f38" stroke-width="1.5">
+    <circle cx="138" cy="95" r="4"/><circle cx="202" cy="95" r="4"/>
+    <circle cx="170" cy="125" r="4"/>
+    <circle cx="149" cy="154" r="4"/><circle cx="191" cy="154" r="4"/>
+  </g>
+  <path stroke="#bdf5cf" stroke-width="2" stroke-linecap="round"
+        d="M70 49V27q0-6 6-6h22m144 0h22q6 0 6 6v22M70 169v22q0 6 6 6h22m144 0h22q6 0 6-6v-22"/>
+</svg>

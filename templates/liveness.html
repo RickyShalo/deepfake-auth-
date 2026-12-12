@@ -1,28 +1,46 @@
 {% extends "base.html" %}
-{% block title %}Camera login{% endblock %}
-{% block scripts %}<script defer src="{{ url_for('static', filename='liveness.js') }}"></script>{% endblock %}
+{% block title %}Live login{% endblock %}
+{% block scripts %}
+<script defer src="{{ url_for('static', filename='pose.js') }}"></script>
+<script defer src="{{ url_for('static', filename='liveness.js') }}"></script>{% endblock %}
 {% block content %}
-<h1>Camera login</h1>
-<p>{{ detector_label }} · Research prototype</p>
-<div class="card">
-    <label for="name">Enrolled alias</label><input id="name" required>
-    <label for="mode">Camera check</label>
-    <select id="mode">
-        <option value="challenge">{{ 'Head-turn challenge (yaw research)' if gesture == 'yaw' else 'Head-tilt challenge' }}</option>
-        <option value="photo" {{ "selected" if trial_station and request.args.get("mode")=="photo" }}>Photo only · no liveness (testing)</option>
-    </select>
-    {% if pair_check %}<p>Research setting: live login also compares identity between the two frames.</p>{% endif %}
-    {% include "trial_kind.html" %}
-    <label><input id="timer" type="checkbox"> Give me three seconds to pose before each capture</label>
-    <video id="preview" aria-label="Unmirrored camera preview" muted playsinline autoplay hidden></video>
-    <p id="status" role="status" aria-live="polite" aria-atomic="true"></p>
-    <button type="button" id="step">Start camera</button>
-    <button type="button" id="cancel" class="secondary" hidden>Cancel camera</button>
-    <form id="capture" method="post" action="{{ url_for('finish_challenge') }}" enctype="multipart/form-data">
-        <input type="file" name="neutral" hidden>
-        <input type="file" name="response" hidden>
-    </form>
+<div class="page-heading">
+    <h1>Live login</h1>
+    <span>First time? <a href="{{ url_for('index') }}">Enroll your face →</a></span>
 </div>
-{% if trial_station %}<p><a href="{{ url_for('trial_station') }}">Return to the trial checklist</a></p>{% endif %}
-<p><a href="{{ url_for('index') }}">Back to home</a></p>
+<div class="split camera card">
+    <section class="settings">
+        <label for="name">Enrolled alias</label>
+        <input id="name" autocapitalize="none" spellcheck="false" autocomplete="off" required value="{{ alias }}" placeholder="Your enrollment name">
+        <noscript><p>Enable JavaScript to use this camera.</p></noscript>
+        <ol class="guide" id="login-guide">
+            <li aria-current="step"><strong>Start the camera</strong>Allow camera access when asked.</li>
+            <li><strong>Look straight ahead</strong>Hold still and capture your starting position.</li>
+            <li><strong>Follow the prompt</strong>{{ 'Turn your head as instructed' if gesture == 'yaw' else 'Match the tilt of the outline' }} and capture again.</li>
+        </ol>
+        <label class="choice"><input id="timer" type="checkbox"> Give me 3 seconds before each photo</label>
+        <details class="options" {% if trial_station %}open{% endif %}>
+            <summary>Camera test &amp; trial settings</summary>
+            <label for="mode">Camera check</label>
+            <select id="mode" autocomplete="off">
+                <option value="challenge">{{ 'Head-turn challenge (yaw research)' if gesture == 'yaw' else 'Head-tilt challenge' }}</option>
+                <option value="photo" {{ "selected" if trial_station and request.args.get("mode")=="photo" }}>Photo only · no liveness (testing)</option>
+            </select>
+            {% include "trial_kind.html" %}
+        </details>
+        {% if pair_check %}<p class="hint">Research setting enabled. Live login also compares identity between the two frames.</p>{% endif %}
+    </section>
+    <section class="feature viewfinder" aria-label="Camera and capture controls">
+        {% with enrollment=false %}{% include "pose_guide.html" %}{% endwith %}
+        <p id="status" role="status" aria-live="polite" aria-atomic="true"></p>
+        <div class="actions">
+            <button type="button" id="step" aria-describedby="status">Start camera</button>
+            <button type="button" id="cancel" class="secondary" hidden>Cancel camera</button>
+        </div>
+        <form id="capture" method="post" action="{{ url_for('finish_challenge') }}" enctype="multipart/form-data">
+            <input type="file" name="neutral" hidden>
+            <input type="file" name="response" hidden>
+        </form>
+    </section>
+</div>
 {% endblock %}

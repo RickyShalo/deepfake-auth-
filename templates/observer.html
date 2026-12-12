@@ -1,0 +1,126 @@
+{% extends "base.html" %}
+{% block title %}Who’s here now?{% endblock %}
+{% block scripts %}
+<link rel="stylesheet" href="{{ url_for('static', filename='observer.css') }}">
+{% if not unavailable %}<script defer src="{{ url_for('static', filename='observer.js') }}"></script>{% endif %}
+{% endblock %}
+{% block content %}
+<div class="research">
+    <div class="page-heading">
+        <h1>Who’s here now?</h1>
+        <span>Research preview · does not decide login.</span>
+    </div>
+    {% if unavailable %}
+    <section class="card settings">
+        <h2>Observer unavailable</h2>
+        <p>You can still enroll and log in. The research preview needs its own models and OpenCV.</p>
+        <p>{{ unavailable }}</p>
+        <p>With the project environment active, run <code>python -B -m research.phase8 --check-observer</code>.
+            See the preview setup in the README, then restart the station.</p>
+        <div class="actions"><a class="action" href="{{ url_for('index') }}">Back to enrollment</a></div>
+    </section>
+    {% else %}
+    <section class="split camera card" id="setup">
+        <div class="settings">
+            <h2>Try a six-second experiment</h2>
+            <p>Can the model tell whether the same person comes back?</p>
+            <ol class="guide" id="research-steps">
+                <li aria-current="step"><strong>Take three reference photos</strong>One person in view. Move slightly between photos.</li>
+                <li><strong>Record a short sequence</strong>Step away when prompted. Return, switch people or leave the frame empty.</li>
+                <li><strong>Review the results</strong>Explore matches, gaps and the quantum comparison.</li>
+            </ol>
+            <p class="hint">Photos stay on this computer for one attempt. No audio or account enrollment. Leaving the tab clears the attempt.</p>
+        </div>
+        <div class="feature viewfinder">
+            <div class="monitor">
+                <video hidden muted playsinline aria-label="Research camera preview"></video>
+                <div class="placeholder">
+                    <img class="scan" src="{{ url_for('static', filename='scan.svg') }}" width="340" height="218" alt="">
+                    <span>Camera off</span>
+                </div>
+            </div>
+            <label class="choice" id="consent-label"><input id="consent" type="checkbox" autocomplete="off">Everyone in view agrees to the recording and classroom display.</label>
+            <progress id="progress" max="26" value="0" aria-label="Recording progress" hidden></progress>
+            <p id="status" role="status">Confirm consent, then start the camera.</p>
+            <div class="actions">
+                <button id="start" disabled>Start camera</button>
+                <button id="capture" hidden>Take reference</button>
+                <button id="record" hidden>Record 6 seconds</button>
+                <button id="stop" hidden>Stop &amp; review</button>
+                <button id="cancel" class="secondary" hidden>Cancel</button>
+            </div>
+        </div>
+    </section>
+    <section id="replay" hidden>
+        <div class="row">
+            <h2>Recording results</h2>
+            <button id="clear" class="secondary">Clear &amp; start over</button>
+        </div>
+        <div class="answers" role="status">
+            <div class="card">Matched earlier<strong id="earlier"></strong></div>
+            <div class="card">Usable face now<strong id="usable"></strong></div>
+            <div class="card">Current match<strong id="current"></strong></div>
+        </div>
+        <div class="card track">
+            <div class="row">
+                <strong id="clock"></strong>
+                <span id="reason"></span>
+            </div>
+            <div id="ticks" aria-hidden="true"></div>
+            <input type="range" id="timeline" aria-label="Observation" min="0" step="1" value="0">
+            <div class="row">
+                <div class="play-controls">
+                    <button id="prev" class="secondary" aria-label="Previous observation">←</button>
+                    <button id="play">Play</button>
+                    <button id="next" class="secondary" aria-label="Next observation">→</button>
+                </div>
+                <span class="hint">✓ Match &nbsp; × No match &nbsp; – No usable face</span>
+            </div>
+            <p class="hint">Drag the slider to review each moment. Only measurements are replayed. Results clear after two minutes.</p>
+        </div>
+        <details id="details" class="card">
+            <summary>How did the model decide?</summary>
+            <div class="comparison">
+                <div>
+                    <h3>Face position</h3>
+                    <p>Predicted <b id="expected"></b><br>Measured <b id="observed"></b></p>
+                    <p class="hint">Distance from the left and top of the image.</p>
+                </div>
+                <div>
+                    <h3>Memory</h3>
+                    <p>Retained <b id="retain"></b><br>Score <b id="score"></b><br>Research cutoff <b id="cut"></b></p>
+                </div>
+                <div>
+                    <h3>Other approaches</h3>
+                    <p>Current frame alone <b id="alone"></b><br>Simple reset <b id="reset"></b></p>
+                </div>
+            </div>
+            <p class="hint">Retention controls how much earlier views count. Neither retention nor the score gives the probability of identity or liveness. A mismatch cannot identify someone else.</p>
+        </details>
+        <details id="quantum" class="card">
+            <summary>Quantum simulation · Cosine and the Hadamard test</summary>
+            <p id="no-vector">No usable face at this moment. Select a frame marked ✓ or × to compare the scores.</p>
+            <div id="experiment" hidden>
+                <p>Two ways to compare the same face with the three reference photos. The simulator uses 7 data qubits for 128 SFace values and 1 auxiliary qubit. No quantum hardware is involved.</p>
+                <div class="answers">
+                    <div>Classical cosine<strong id="cosine"></strong></div>
+                    <div>Simulated similarity<strong id="simulated"></strong></div>
+                    <div>Absolute difference<strong id="difference"></strong></div>
+                </div>
+                <p>Chance of measuring zero <b id="probability"></b> · Similarity = 2 × P(0) − 1</p>
+                <div class="row">
+                    <label for="shots">Measurements</label>
+                    <select id="shots">{% for n in (16,64,256,1024,4096,16384) %}<option>{{ n }}</option>{% endfor %}</select>
+                    <button id="draw">Sample again</button>
+                </div>
+                <div class="scale" aria-hidden="true"><span id="spread"></span><i id="exact"></i><i id="estimate"></i></div>
+                <div class="row"><span>−1</span><span>0</span><span>+1</span></div>
+                <p id="sample" role="status"></p>
+                <p class="hint">Try 16 measurements, then 4096. Green marks the exact cosine. Orange marks your sample. The band shows one standard error either side of the exact value. More samples reduce measurement noise.</p>
+            </div>
+        </details>
+    </section>
+    <p class="hint bottom">Tested on constructed switches with four people. Simple reset made fewer stale matches. Webcam accuracy remains unverified.</p>
+    {% endif %}
+</div>
+{% endblock %}

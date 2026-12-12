@@ -1,6 +1,0 @@
-fixture,ground_truth,deepfake_score,cosine_similarity,verdict
-single,generated,0.2042,-0.2470,Rejected: face does not match.
-tile-1,generated,0.1608,-0.0593,Rejected: face does not match.
-tile-2,generated,0.6621,,Rejected: photo looks like a deepfake.
-tile-3,generated,0.1156,-0.2882,Rejected: face does not match.
-tile-4,generated,0.2113,-0.1696,Rejected: face does not match.

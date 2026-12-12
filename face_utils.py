@@ -37,15 +37,18 @@ def __getattr__(name):
 
 
 def face_observation(image, *, yaw=False):
-    # Same steps as test_models.py:
-    # face tensor for FaceNet, cropped face for the detector
-    image = image.convert("RGB")
+    # The identity tensor and fallback crop both read this frame. Pillow copies
+    # the entire image even for RGB -> RGB.
+    if image.mode != "RGB":
+        image = image.convert("RGB")
 
     boxes, probs, landmarks = mtcnn.detect(image, landmarks=True)
 
     # Ignore low-confidence detections (MTCNN sometimes finds
     # tiny "faces" in the background around 0.8 confidence)
     if boxes is not None:
+        if not all(0 <= p <= 1 for p in probs):
+            raise ValueError("invalid detection confidence")
         keep = probs >= FACE_CONFIDENCE
         boxes = boxes[keep]
         landmarks = landmarks[keep]
@@ -53,17 +56,17 @@ def face_observation(image, *, yaw=False):
     if boxes is None or len(boxes) != 1:
         raise ValueError("expected exactly one face in the photo")
 
-    # Crop the face from the box we kept
-    face = mtcnn.extract(image, boxes, None)
-
-    x1, y1, x2, y2 = boxes[0]
-    cropped = image.crop((x1, y1, x2, y2))
-
     left_eye, right_eye = landmarks[0][:2]
     dx, dy = right_eye - left_eye
-    angle = degrees(atan2(dy, dx))
-    if not isfinite(angle):
+    # atan2 can produce 0° even when the eye line is undefined.
+    if not isfinite(dx) or not isfinite(dy) or (dx == 0 and dy == 0):
         raise ValueError("could not measure eye landmarks")
+    angle = degrees(atan2(dy, dx))
+    x1, y1, x2, y2 = boxes[0]
+    if not all(map(isfinite, boxes[0])) or x2 <= x1 or y2 <= y1:
+        raise ValueError("could not measure a face box")
+    face = mtcnn.extract(image, boxes, None)
+    cropped = image.crop((x1, y1, x2, y2))
     return face, cropped, angle, head_yaw(landmarks[0]) if yaw else None
 
 
@@ -99,6 +102,15 @@ def get_embedding(face):
         embedding = facenet(face.unsqueeze(0))
 
     return embedding[0]
+
+
+def usable_vector(value):
+    """The same finite, nonzero vector contract for observed and stored identity."""
+    if (not isinstance(value, torch.Tensor) or value.layout != torch.strided
+            or value.shape != (512,) or not value.is_floating_point()):
+        return False
+    norm = value.norm().item()
+    return isfinite(norm) and norm > 0
 
 
 def get_fake_score(cropped):

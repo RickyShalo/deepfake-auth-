@@ -1,35 +1,74 @@
 {% extends "base.html" %}
+{% block title %}Enroll{% endblock %}
+{% block scripts %}
+<script defer src="{{ url_for('static', filename='pose.js') }}"></script>
+<script defer src="{{ url_for('static', filename='uploads.js') }}"></script>{% endblock %}
 {% block content %}
-<h1>Deepfake-aware face login</h1>
-<p>{{ detector_label }} screens images. FaceNet compares identity. Research prototype.</p>
-<section class="card live">
-    <h2>Live login</h2>
-    <p>Use your enrolled alias and follow a randomized camera challenge.</p>
-    <a class="action" href="{{ url_for('liveness') }}">Open live camera login</a>
-</section>
-{% if trial_station %}<p><a href="{{ url_for('trial_station') }}">Private trial checklist</a></p>{% endif %}
-<div class="cards">
-    {% if not (trial_station and request.args.get("kind") == "genuine") %}
-    <section class="card">
-        <h2>Enroll a face</h2>
-        <p>Choose {{ min_photos }} or more distinct, clear photos with one face per photo.</p>
-        <form action="{{ url_for('enroll') }}" method="post" enctype="multipart/form-data">
-            <label for="enroll-name">New alias</label><input id="enroll-name" name="name" required>
-            <label for="photos">Enrollment photos</label><input id="photos" type="file" name="photos" accept="image/*" multiple required>
-            <label><input type="checkbox" name="trial" value="genuine"> Record this consented enrollment trial locally</label>
-            <button>Enroll</button>
-        </form>
-    </section>
-    {% endif %}
-    <section class="card">
-        <h2 id="photo-login">Photo login · testing only</h2>
-        <p>Checks one photo against the enrolled face. This test has no liveness challenge.</p>
-        <form action="{{ url_for('verify') }}" method="post" enctype="multipart/form-data">
-            <label for="photo-name">Enrolled alias</label><input id="photo-name" name="name" required>
-            <label for="photo">Test photo</label><input id="photo" type="file" name="photo" accept="image/*" required>
-            {% include "trial_kind.html" %}
-            <button>Test photo login</button>
-        </form>
-    </section>
+{% set station_upload = trial_station and request.args.get('kind') == 'genuine' %}
+{% if not station_upload %}
+<div class="page-heading">
+    <h1>Enroll your face</h1>
+    <span>Already enrolled? <a href="{{ url_for('liveness') }}">Go to live login →</a></span>
 </div>
+<form class="split camera card" id="enroll" action="{{ url_for('enroll') }}" method="post" enctype="multipart/form-data" autocomplete="off">
+    <section class="settings">
+        <h2><span class="number">1</span>Choose an alias</h2>
+        <label class="hint" for="enroll-name">Use this name to log in. Letters and numbers only.</label>
+        <input id="enroll-name" name="name" autocapitalize="none" spellcheck="false" placeholder="e.g. Alex23" pattern="[\p{L}\p{N}]+" title="Use letters and numbers only." required>
+        <h2><span class="number">2</span>Add your photos</h2>
+        <p class="hint">Take or upload at least {{ min_photos }} different photos. Keep one face in view and use even lighting.</p>
+    </section>
+    <section class="feature viewfinder" aria-label="Enrollment camera">
+        {% with enrollment=true %}{% include "pose_guide.html" %}{% endwith %}
+        <p class="camera-status" id="enroll-status" role="status">Choose your photos with the file picker. Enable JavaScript for camera enrollment.</p>
+        <div class="actions" id="photo-actions" hidden>
+            <button type="button" id="enroll-start">Start camera</button>
+            <button type="button" id="enroll-capture" hidden>Take photo</button>
+            <button type="button" class="secondary" id="enroll-stop" hidden>Stop camera</button>
+            <label class="action secondary picker" for="choose-photos">Upload photos
+                <input id="choose-photos" type="file" accept="image/*" multiple>
+            </label>
+        </div>
+    </section>
+    <div class="settings selection">
+        <label for="photos" id="original-label">Enrollment photos</label>
+        <input id="photos" data-minimum="{{ min_photos }}" type="file" name="photos" accept="image/*" multiple required aria-describedby="limit">
+        <div id="photo-list" hidden></div>
+        <p id="photo-count" class="hint" role="status"></p>
+        <p class="hint" id="limit">Up to 32 photos · 24 MP each · 50 MB total</p>
+        <button id="enroll-submit" data-busy="Checking photos…">Enroll face</button>
+        <p class="hint privacy">{% if config.PHASE8 %}This station keeps your face template until the server stops.{% else %}Your face template stays on this computer.{% endif %} Photos are discarded after enrollment.</p>
+        <details class="options">
+            <summary>Trial settings</summary>
+            <label class="choice"><input type="checkbox" name="trial" value="genuine" autocomplete="off"> Save trial scores locally with participant consent</label>
+        </details>
+    </div>
+</form>
+{% if config.PHASE8 %}
+<a class="preview-link card" href="{{ url_for('preview.page') }}">
+    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6M10 3v7L4 19q-1 2 1 2h14q2 0 1-2l-6-9V3M8 14h8"/></svg>
+    <span><strong>Who’s here now?</strong>
+        <span class="hint">{% if config.PHASE8_AVAILABLE %}Try a six-second face tracking demo and a quantum simulation. Separate from login.{% else %}Research preview unavailable. View setup instructions.{% endif %}</span>
+    </span>
+    <span class="arrow" aria-hidden="true">→</span>
+</a>
+{% endif %}
+{% endif %}
+<details class="card photo" id="photo-login" {% if station_upload %}open{% endif %}>
+    <summary>
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/>
+            <path d="m4 18 4-4 3 3 5-6 5 5"/>
+        </svg>
+        <span><strong>Test one photo</strong><span class="hint">Compare an upload to an enrolled face. Testing only, no liveness check.</span></span>
+    </summary>
+    <form action="{{ url_for('verify') }}" method="post" enctype="multipart/form-data" autocomplete="off">
+        <label for="photo-name">Enrolled alias</label>
+        <input id="photo-name" name="name" autocapitalize="none" spellcheck="false" required>
+        <label for="photo">Test photo</label>
+        <input id="photo" type="file" name="photo" accept="image/*" required>
+        {% include "trial_kind.html" %}
+        <button data-busy="Checking photo…">Test photo login</button>
+    </form>
+</details>
 {% endblock %}

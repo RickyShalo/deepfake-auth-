@@ -1,37 +1,64 @@
 # Platform compatibility
 
-[Install with Python 3.11 and pip](../README.md#install-and-run). All platforms use the same requirements and model checks. Community Forensics and FaceNet run on CPU by default. On Linux x86-64 or Windows, an optional step before the ordinary pip install selects CPU-only PyTorch wheels and avoids downloading CUDA libraries.
+Use **64-bit CPython 3.11** and a fresh virtual environment. The classroom station runs the login models on CPU. Installation needs internet access to fetch packages and default model files. Review the [asset terms](ASSETS.md) before downloading. The [project overview](../README.md) explains what the demo measures.
+
+## 1. Create the environment
+
+Open a terminal at the repository root. Use the commands for your shell.
+
+| Platform | Create | Activate |
+| --- | --- | --- |
+| macOS or Linux, Bash or Zsh | `python3.11 -m venv .venv` | `source .venv/bin/activate` |
+| Windows, Command Prompt | `py -3.11 -m venv .venv` | `.venv\Scripts\activate.bat` |
+| Windows, PowerShell | `py -3.11 -m venv .venv` | `.\.venv\Scripts\Activate.ps1` |
+
+If PowerShell blocks activation, use `.\.venv\Scripts\python.exe` in place of `python` below. Leave the execution policy in place. On Linux, install the matching Python 3.11 virtual environment package if your distribution packages it separately. Use a private temporary directory on a filesystem supporting hard links for enrollment, such as NTFS on Windows.
+
+## 2. Install and verify
+
+**Windows x64 and Linux x86-64 only.** Install the CPU builds of PyTorch first. Skip this command on macOS.
 
 ```sh
 python -m pip install --no-deps --only-binary=:all: --index-url https://download.pytorch.org/whl/cpu -c requirements.txt torch torchvision
 ```
 
-The application reads Community Forensics from `.runtime/development/community/` and FaceNet from PyTorch’s checkpoint cache. Set `TORCH_HOME` before preparing weights and launching if a dedicated cache is needed. Keep private enrollments and opt-in trial records in user-only storage. Windows requires a local filesystem supporting hard links and private directory ACLs. [Model details and the project’s isolated download procedure](MODELS.md)
+**All three platforms** use the following commands.
 
-## Hosted checks
+```sh
+python --version
+python -m pip install --only-binary=:all: -r requirements.txt
+python -m pip check
+python setup.py --models
+python setup.py --check
+python -B research/platforms/check_cpu.py
+python -B -m research.phase8 --check-login
+```
 
-The [GitHub Actions matrix](../.github/workflows/compatibility.yml) runs three independent standard runners with Python 3.11. It runs on pushes to `main` or the compatibility review branch and can also be started from the Actions tab. Each runner installs the same requirements, verifies and loads the model files, performs actual detector and identity inference on constructed inputs, starts `app.py` and requests the homepage over loopback, then runs the existing 20 transaction regressions. Only read access to repository contents is granted. These checks need no dataset, participant files, persisted cache or artifact uploads.
+Confirm Python reports 3.11 before installing. The installer uses the four model records in the [download manifest](install-macos-arm64-cp311.txt) on every platform. Pip selects platform-specific packages. Setup checks model hashes, including the MTCNN files bundled with facenet-pytorch. Keep the same PyTorch cache when launching. If you set `TORCH_HOME`, set it before model preparation and again in any new terminal.
 
-On December 7, 2026, all three hosted jobs passed for commit `cd94af8`. Each verified the model hashes, loaded MTCNN, FaceNet and Community Forensics, and returned HTTP 200 from the application on localhost. The FaceNet embedding norm was 1.000000 on each runner. The logit below is the raw Community Forensics score for the same gray image. [Full Actions run](https://github.com/RickyShalo/deepfake-auth-/actions/runs/47774482774)
+Stop on a digest mismatch or an unavailable pinned wheel. Check the model source, interpreter and processor architecture before retrying. Keep the version and integrity checks intact.
 
-| Hosted system | Python | PyTorch | CPU logit | Transaction tests |
-| --- | --- | --- | ---: | ---: |
-| [Windows Server 2025 x64](https://github.com/RickyShalo/deepfake-auth-/actions/runs/47774482774/job/146478372675) | 3.11.9 | 2.2.2+cpu | -5.734864 | 20/20 |
-| [Ubuntu 26.04 x86-64](https://github.com/RickyShalo/deepfake-auth-/actions/runs/47774482774/job/146478372668) | 3.11.18 | 2.2.2+cpu | -5.734864 | 20/20 |
-| [macOS 26 ARM64](https://github.com/RickyShalo/deepfake-auth-/actions/runs/47774482774/job/146478372267) | 3.11.9 | 2.2.2 | -5.734864 | 20/20 |
+The CPU smoke test runs Community Forensics on a gray image, FaceNet on a zero tensor and page checks on a temporary loopback port. The login check loads the classroom app and checks its pages without opening a camera. An observer check skipped during this command is expected.
 
-The Windows and Ubuntu jobs used the CPU-only PyTorch install above. The macOS job used the shared requirements directly. The local Apple Silicon check on Python 3.11.17 also passed with an existing verified model cache (logit −5.734866). GitHub-hosted Python was selected with `actions/setup-python`, so these runs cover application installation into a provisioned Python environment.
+## 3. Run the station
 
-The smoke test uses a gray image and a zero tensor. It establishes CPU model execution and output validity. The 20 transaction regressions use controlled model responses to exercise authentication logic and enrollment storage. The hosted matrix did not test a genuine human login, camera access, browser interaction, physical replay attacks or CUDA. Windows desktop editions and native Intel Macs were not exercised.
+```sh
+python -B -m research.phase8
+```
 
-## Earlier measured results
+Open `http://127.0.0.1:5088/` on the same computer. If that port is occupied, add `--port 5089` and change the browser address to match. Keep the server running between enrollment and verification. Stop with Ctrl-C to close the station and remove its temporary accounts on normal shutdown.
 
-| Environment | Evidence from the public image controls |
-| --- | --- |
-| Apple Silicon, macOS 26.4 | Native CPU and Metal passed enrollment, photo verification, synthetic rejection and digital challenge checks. |
-| Intel macOS build | CPU controls passed under Rosetta. Native Intel hardware remains untested. |
-| Ubuntu 24.04 ARM64 | Offline pip installation and CPU authentication controls passed inside Lima. |
-| Ubuntu 24.04 x86-64 build | CPU controls passed under QEMU inside Lima. Emulation required omitting procfs and emitted CPU-library warnings. Native hardware was untested in that study. |
-| Windows x86-64 | The previous study verified 50 CPU wheel digests and the x64 extension headers. It did not execute Windows. |
+Only use the camera with consent and permission from the browser and operating system. Missing research assets leave the preview unavailable. Follow the [preview instructions](PHASE8.md) before running `python -B -m research.phase8 --check` for the full station.
 
-All five earlier execution configurations displayed cosine 0.9924 for the same-source control. Each of the four OS/architecture environments passed the 20 transaction tests. Those results belong to the earlier study, independently of the hosted matrix. All full-precision scores and kit manifest digests are preserved. CUDA inference, Windows desktop editions and physical-device behavior need independent evidence. [Full earlier results](../results/platforms/verification.json) · [Physical trial scope](PHYSICAL_TRIALS.md)
+## GitHub Actions and test scope
+
+The Python 3.11 compatibility workflow targets macOS, Ubuntu and Windows on the public project. It supports pushes to `main` and manual dispatch. Check each job for the release under review. The workflow uses read-only repository permissions, checks the CPU login and optional OpenCV import, and runs Python and Node tests with constructed inputs. Ubuntu also exercises the interface in headless Firefox with a simulated camera.
+
+For camera-free controller tests, use Node.js 22 or later. The second command also requires Firefox and the prepared Python environment.
+
+```sh
+node --test research/milestone/check_capture.js research/integration/check_enrollment.js research/integration/check_pose.js
+node research/integration/browser.mjs
+```
+
+These checks cover software behavior. They cannot establish recognition accuracy, physical replay resistance, actual webcam behavior or performance on other processor architectures. The hosted jobs do not exercise private observer weights or require participant data.

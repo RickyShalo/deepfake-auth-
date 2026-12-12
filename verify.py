@@ -9,24 +9,28 @@ from PIL import Image
 from torch.nn.functional import cosine_similarity
 
 from detector_runtime import screen_image
-from face_utils import ENROLL_DIR, MATCH_THRESHOLD, clean_name, face_observation, get_embedding
-from outcome import Outcome
+from face_utils import ENROLL_DIR, MATCH_THRESHOLD, clean_name, face_observation, get_embedding, usable_vector
+from outcome import Outcome, score_text
 
 PAIR_THRESHOLD = 0.50
+ROLL_NEUTRAL = 10
+ROLL_CHANGE = 12
 YAW_NEUTRAL = 0.15
 YAW_CHANGE = 0.25
 
 
+def directed_change(start, end, direction, gesture):
+    # The unmirrored yaw measurement and the eye-line angle use opposite signs.
+    return (end - start) * (-1 if (direction == "left") == (gesture == "roll") else 1)
+
+
 def tilt_matches(start, end, direction):
-    directed_change = (end - start) * (-1 if direction == "left" else 1)
-    return abs(start) <= 10 and directed_change >= 12
+    return abs(start) <= ROLL_NEUTRAL and directed_change(start, end, direction, "roll") >= ROLL_CHANGE
 
 
 def load_template(path):
     template = torch.load(path, map_location="cpu", weights_only=True)
-    if (not isinstance(template, torch.Tensor) or template.shape != (512,)
-            or not template.is_floating_point() or not torch.isfinite(template).all()
-            or not 0 < template.norm().item() < math.inf):
+    if not usable_vector(template):
         raise ValueError("Invalid enrollment template.")
     return template
 
@@ -51,19 +55,26 @@ def authenticate(name, first, *, response=None, direction=None, gesture="roll", 
             messages.extend(prefix + line for line in lines)
             return Outcome(reason, messages, frames)
 
-        if index == 0 and not path.is_file():
-            return finish_frame("unknown_enrollment", f"{name} is not enrolled.")
+        if index == 0:
+            try:
+                if not path.is_file():
+                    return finish_frame("unknown_enrollment", f"{name} is not enrolled.")
+            except OSError:
+                return finish_frame("template_unavailable", "Could not look up this alias. Check the name or local storage.")
         try:
             face, crop, roll, yaw = face_observation(image, yaw=live and gesture == "yaw")
         except ValueError as error:
             return finish_frame("localization", f"Rejected: {error}")
+        except (OSError, RuntimeError):
+            return finish_frame("localization_unavailable", "Could not read the image or run face localization.")
+        row["tilt_degrees"] = roll
+        if yaw is not None:
+            row["yaw"] = yaw
         try:
             screen = screen_image(image, crop)
         except (OSError, RuntimeError, ValueError):
             return finish_frame("model_unavailable", "Screen unavailable. Check the verified offline model files.")
-        row.update(score=screen.score, threshold=screen.threshold, tilt_degrees=roll)
-        if yaw is not None:
-            row["yaw"] = yaw
+        row.update(score=screen.score, threshold=screen.threshold)
         if screen.rejected:
             return finish_frame("synthetic_screen", "Rejected: photo looks like a deepfake.", screen.describe())
 
@@ -74,13 +85,15 @@ def authenticate(name, first, *, response=None, direction=None, gesture="roll", 
                 return finish_frame("template_unavailable", screen.describe(), "Enrollment template could not be read.")
         try:
             embedding = get_embedding(face)
-        except (OSError, RuntimeError):
+        except (OSError, RuntimeError, ValueError):
             return finish_frame("model_unavailable", screen.describe(), "Identity model unavailable. Check offline setup.")
+        if not usable_vector(embedding):
+            return finish_frame("identity", screen.describe(), "Rejected: could not measure identity similarity.")
         similarity = cosine_similarity(template, embedding, dim=0).item()
         if not math.isfinite(similarity):
             return finish_frame("identity", screen.describe(), "Rejected: could not measure identity similarity.")
         row["cosine"] = similarity
-        scores = (screen.describe(), f"Cosine similarity: {similarity:.4f} (need {MATCH_THRESHOLD})")
+        scores = (screen.describe(), f"Cosine similarity: {score_text(similarity, MATCH_THRESHOLD)} (need {MATCH_THRESHOLD})")
         if similarity < MATCH_THRESHOLD:
             return finish_frame("identity", "Rejected: face does not match.", *scores)
         row["reason"] = "accepted"
@@ -94,13 +107,15 @@ def authenticate(name, first, *, response=None, direction=None, gesture="roll", 
     if gesture == "roll":
         start, end = (row["tilt_degrees"] for row in frames)
         moved = tilt_matches(start, end, direction)
-        messages.append(f"Head tilt: {start:.1f}° to {end:.1f}° (change {end-start:+.1f}°).")
+        messages.append(f"Head tilt: {score_text(start, ROLL_NEUTRAL, 1, signed=True)}° to {end:+.1f}° "
+                        f"(change {score_text(end-start, ROLL_CHANGE, 1, signed=True)}°).")
         instruction = "start upright and tilt in the prompted direction."
     else:
         start, end = (row["yaw"] for row in frames)
-        change = (end - start) * (1 if direction == "left" else -1)
+        change = directed_change(start, end, direction, gesture)
         moved = abs(start) <= YAW_NEUTRAL and change >= YAW_CHANGE
-        messages.append(f"Head turn: {start:.3f} to {end:.3f} (directed change {change:+.3f}; need {YAW_CHANGE}).")
+        messages.append(f"Head turn: {score_text(start, YAW_NEUTRAL, 3, signed=True)} to {end:+.3f} "
+                        f"(directed change {score_text(change, YAW_CHANGE, 3, signed=True)}; need {YAW_CHANGE}).")
         instruction = "start facing forward and turn in the prompted direction."
 
     pair = None
@@ -108,7 +123,7 @@ def authenticate(name, first, *, response=None, direction=None, gesture="roll", 
         value = cosine_similarity(*embeddings, dim=0).item()
         if math.isfinite(value):
             pair = value
-            messages.append(f"Cross-frame cosine similarity: {pair:.4f} (need {PAIR_THRESHOLD}).")
+            messages.append(f"Cross-frame cosine similarity: {score_text(pair, PAIR_THRESHOLD)} (need {PAIR_THRESHOLD}).")
     if not moved:
         return Outcome("motion", ["Challenge failed: " + instruction] + messages, frames, pair)
     if pair_check and (pair is None or pair < PAIR_THRESHOLD):

@@ -2,15 +2,14 @@
 import os
 from pathlib import Path
 import platform
-import subprocess
 import sys
 from tempfile import TemporaryDirectory
-import time
-from urllib.error import URLError
+from threading import Thread
 from urllib.request import urlopen
 
 from PIL import Image
 import torch
+from werkzeug.serving import make_server
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
@@ -29,21 +28,24 @@ def main():
         print(platform.system(), platform.machine(), platform.python_version(), torch.__version__,
               f"CPU logit {result.score:.6f}, embedding norm {vector.norm().item():.6f}", flush=True)
 
-        server = subprocess.Popen([sys.executable, "app.py"], cwd=ROOT)
-        try:
-            deadline = time.monotonic() + 75
-            while time.monotonic() < deadline and server.poll() is None:
-                try:
-                    with urlopen("http://127.0.0.1:5000/", timeout=3) as reply:
-                        assert reply.status == 200 and b"Deepfake-aware face login" in reply.read()
-                    print("Application home page returned HTTP 200 on localhost.")
-                    return
-                except URLError:
-                    time.sleep(.25)
-            raise RuntimeError(f"Application did not start (exit code {server.poll()}).")
-        finally:
-            server.terminate()
-            server.wait(timeout=15)
+        # Bind an unused port so a running demo or macOS AirPlay cannot answer this test.
+        from app import app
+        with make_server("127.0.0.1", 0, app) as server:
+            thread = Thread(target=server.serve_forever)
+            thread.start()
+            try:
+                base = f"http://127.0.0.1:{server.server_port}"
+                with urlopen(base + "/", timeout=5) as reply:
+                    page = reply.read()
+                    assert reply.status == 200
+                    assert b'href="/liveness"' in page and b'action="/enroll"' in page
+                    assert b'action="/verify"' in page
+                with urlopen(base + "/liveness", timeout=5) as reply:
+                    assert reply.status == 200 and b'/liveness/verify' in reply.read()
+                print("Application and live login pages returned HTTP 200 on localhost.")
+            finally:
+                server.shutdown()
+                thread.join()
 
 
 if __name__ == "__main__":

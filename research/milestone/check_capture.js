@@ -25,7 +25,7 @@ function station(mode = "challenge", recording = false) {
         e.opt_in = field({reportValidity() { return this.checked; }});
         e.source_unit = field({value: "3"});
     }
-    const track = {stops: 0, stop() { this.stops++; }};
+    const track = field({stops: 0, stop() { this.stops++; }});
     const stream = {getTracks: () => [track]};
     const calls = [], canvases = [], constraints = [];
     const io = {media: async () => stream, start: async () => ({ok: true, json: async () =>
@@ -157,4 +157,72 @@ test("cancel during countdown leaves no capture", async () => {
     await e.step.click(); const click = e.step.click();
     e.cancel.click(); tick(); await click;
     assert.equal(canvases.length, 0); assert.equal(form.count, 0);
+});
+test("Escape cancels the pending prompt and disconnect prevents verification", async () => {
+    const {e, win, calls, track, form} = station();
+    await e.step.click(); await e.step.click();
+    win.keydown({key: "Enter"});
+    assert.equal(track.stops, 0);
+    win.keydown({key: "Escape"});
+    assert.equal(calls[1].url, "/liveness/cancel");
+    assert.equal(track.stops, 1);
+    assert.equal(e.step.focused, true);
+    await e.step.click(); await e.step.click();
+    track.ended();
+    assert.equal(calls[3].url, "/liveness/cancel");
+    assert.equal(form.count, 0);
+    assert.equal(e.preview.hidden, true);
+    assert.match(e.status.textContent, /disconnected/);
+});
+test("no camera, invalid alias and incomplete prompt produce actionable errors", async () => {
+    const {e, io, form, track, stream} = station();
+    io.media = () => { throw new DOMException("", "NotFoundError"); };
+    await e.step.click();
+    assert.match(e.status.textContent, /No camera/);
+    io.media = async () => stream;
+    io.start = async () => ({ok: false, headers: {get: () => "application/json"},
+        json: async () => ({error: "name can only use letters and numbers"})});
+    await e.step.click(); await e.step.click();
+    assert.match(e.status.textContent, /letters and numbers/);
+    io.start = async () => ({ok: true, json: async () => ({direction: "left"})});
+    await e.step.click(); await e.step.click();
+    assert.match(e.status.textContent, /incomplete/);
+    assert.equal(track.stops, 2);
+    assert.equal(form.count, 0);
+});
+test("leaving clears the alias and optional recording choice", async () => {
+    const {e, win} = station();
+    win.pagehide();
+    assert.equal(e.name.value, "");
+    assert.equal(e.trial.value, "");
+});
+test("cancellation cannot carry optional trial recording into a new login", async () => {
+    const {e} = station();
+    e.trial.value = "genuine";
+    await e.step.click();
+    e.cancel.click();
+    assert.equal(e.trial.value, "");
+});
+test("an oversized negotiated frame stops before canvas allocation or upload", async () => {
+    const {e, form, calls, track, canvases} = station();
+    await e.step.click();
+    e.preview.videoWidth = 7680;
+    e.preview.videoHeight = 4320;
+    await e.step.click();
+    assert.match(e.status.textContent, /24 megapixels/);
+    assert.equal(track.stops, 1);
+    assert.equal(form.count + calls.length + canvases.length, 0);
+    assert.equal(e.step.disabled, false);
+});
+test("a failed browser handoff cancels the issued prompt and permits a retry", async () => {
+    const {e, form, calls, track} = station();
+    await e.step.click(); await e.step.click();
+    form.submit = () => { throw new TypeError(); };
+    await e.step.click();
+    assert.equal(calls[1].url, "/liveness/cancel");
+    assert.equal(calls[1].opts.body.get("id"), "one");
+    assert.equal(e.step.disabled, false);
+    assert.equal(track.stops, 1);
+    assert.equal(e.trial.value, "");
+    assert.match(e.status.textContent, /retry/);
 });

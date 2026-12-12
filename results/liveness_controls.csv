@@ -1,9 +1,0 @@
-condition,source,prompt,start_degrees,end_degrees,change_degrees,motion_check
-1 - digital still,enroll.png,left,2.9787,2.9787,0.0,rejected
-1 - digital still,enroll.png,right,2.9787,2.9787,0.0,rejected
-1 - digital still,enroll2.png,left,2.8934,2.8934,0.0,rejected
-1 - digital still,enroll2.png,right,2.8934,2.8934,0.0,rejected
-1 - digital still,enroll3.png,left,15.4247,15.4247,0.0,rejected
-1 - digital still,enroll3.png,right,15.4247,15.4247,0.0,rejected
-2 - prerecorded slideshow,enroll.png then enroll2.png,left,2.913,2.7639,-0.1491,rejected
-2 - prerecorded slideshow,enroll.png then enroll2.png,right,2.913,2.7639,-0.1491,rejected

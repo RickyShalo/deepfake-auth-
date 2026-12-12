@@ -1,25 +1,42 @@
-# Architecture
+# Deepfake Auth architecture
 
-The local Flask prototype has three entry points. MTCNN localizes faces for all three. A qualifying detection supplies a standardized face tensor for identity matching. The experimental Community Forensics screen receives the original RGB frame and applies its configured resize and center crop. The historical fallback receives the MTCNN bounding-box crop.
+## Design direction
 
-| Entry point | Processing | State |
-|---|---|---|
-| Enrollment | Validate an alphanumeric name. For each photo, require exactly one qualifying face and a raw Community Forensics logit below 5.499437332153321 (fallback probability below 0.50). Average and normalize at least three accepted embeddings. Reject an existing name. | A normalized template in `enrollments/<name>.pt`. |
-| Photo login | Look up the template, localize the face, apply the synthetic-image check, then compare the embedding to the template. Return scores and a decision. | Reads a template. |
-| Camera login | Capture a starting frame, issue a random left/right prompt, then submit both frames. Apply the individual photo checks to each frame and measure the directed change in eye-line angle. | A session cookie identifies a one-use server challenge. |
+Recognize a person across views, track movement, and check a prediction against a new observation. Preserve the original RGB frame so changes intended to stabilize identity cannot erase evidence needed by a separate forensic screen. Treat identity, synthesis, response to a fresh prompt and the sufficiency of evidence as different questions.
 
-The server stores the enrolled name, direction, selected gesture, optional pair-check flag, consented recording condition, SHA-256 digest of the starting frame and a monotonic expiry 45 seconds after issuance. The verification route consumes the challenge under a lock before checking the frames. The starting head roll must be within 10° of upright. The signed change must reach 12° in the requested direction. Uploaded frames are processed in memory. Restarting the single process clears challenges and regenerates the session key.
+For example, a person steps away after an earlier match. A forecast can say where a face might reappear. Without a usable new measurement, the system cannot report a fresh match. If another person enters, a mismatch gives no name for that person.
 
-Photo login provides the comparison path used for the demo and still-image trials. The browser requests a camera only for the camera flow. The head-tilt experiment depends on two time-ordered observations. [Flask routes](../app.py) · [Camera client](../statics/liveness.js) · [Decision code](../verify.py)
+## Running prototype
 
-The camera supports a single-frame photo submission and the original two-frame challenge. Opt-in operator labels and structured stage measurements support the physical trial workflow. [Camera and logging audit](MILESTONE.md) · [Physical protocol](PHYSICAL_TRIALS.md)
+```text
+Enrollment photos → one usable face per photo → original RGB screen
+                  → FaceNet → normalized mean of ≥3 accepted embeddings
+                  → new local template, exclusive creation
 
-The opt-in assignment station at `/trials` routes uploads and camera submissions through the ordinary verification gates. It associates a challenge with the source unit and medium selected at issuance. A partial transaction leaves later measurements unavailable. First and repeated observations are summarized only inside the ignored trial directory.
+Browser guide → reduced JPEG → eye line, center, scale, turn → visual hints only
 
-## Combined local candidate
+Alias + submitted frame → one face → original RGB screen → FaceNet vs template
+Live login              → repeat the frame checks on the response
+                        → optional pair check → prompted movement
+                        → verdict + reached measurements + first failure
 
-Both login routes call `authenticate`. Each reached frame has one landmark detection and one synthetic-image score. The first qualifying frame triggers a restricted, CPU-only read of the claimed template. After its shape, finiteness and nonzero norm pass validation, that tensor stays local to the transaction. Each frame that passes the detector gets a FaceNet embedding and its own direct template comparison. An early rejection returns immediately. One `Outcome` carries the decision reason, display messages, measured frame values and optional pair cosine. The result page and opt-in recorder consume this same object. [Verifier](../verify.py) · [Outcome](../outcome.py) · [Recorder](../trial_log.py)
+Separate preview → fresh references + recorded sequence → temporary worker
+                 → YuNet / SFace → prediction, measurement, retention, replay
+                                 → simulated overlap on usable measurements
+```
 
-Research yaw uses the same five MTCNN landmarks. Optional pair consistency reuses the two embeddings already compared with enrollment. If enabled, the pair is measured once both direct comparisons pass. A motion failure has precedence. A passed gesture followed by a failed pair check records a passed motion gate and a rejected login. The server binds both settings at issuance. Old records without setting fields are treated as default roll for the original assignment checklist. [Research settings](INTEGRATION.md#research-settings)
+[App routes](../app.py) bind the prompt to the browser session, claimed alias, starting-frame SHA-256, random direction and monotonic expiry. Finishing consumes the pending challenge, even on a failed submission. A retry needs a new start. The guide can drop a busy measurement without changing the submitted images. The [verifier](../verify.py) evaluates each reached frame. [Explanations](../explanation.py) read its outcome.
 
-The browser requests a native-resolution video stream and encodes PNG only after the operator chooses capture. Cancel, error or leaving the page releases acquired tracks and clears files. Cancel invalidates an issued, known challenge using its ID and session. An interrupted start whose ID never reaches the browser expires after 45 seconds or is replaced by the next start in that session. The default capture is manual. A three-second pose timer is optional. Requests have a 52 MiB body limit, each decoded frame has a 24-megapixel limit, and enrollment accepts up to 32 submitted images per request.
+The default movement is roll. The ordinary app also supports `DFA_CHALLENGE_MODE=yaw`. Let **e** be the vector from the left eye landmark to the right, and **n** the nose displacement from the eye midpoint. Yaw proxy = (**n** · **e**) / ‖**e**‖². It is invariant to jointly rotating those landmarks in the image. Starting magnitude must be ≤ 0.15 and the directed change ≥ 0.25. This proxy does not recover a three-dimensional head angle. The optional `DFA_CROSS_FRAME_IDENTITY=1` adds a frame-to-frame cosine minimum of 0.50. The classroom launcher pins roll and leaves that optional check off.
+
+## Phase 7 observer in Phase 8
+
+The [preview routes](../research/phase8/web.py) give one browser a short-lived attempt with a separate cookie. The [worker](../research/phase8/worker.py) checks the local bundle and calls [observe](../research/phase7/rgb.py) on RGB uint8 references and ordered callbacks. The [temporal model](../research/phase7_time/model.py) issues an expectation before consuming the next callback. Current measurements can change how much past evidence survives. Gaps remain gaps. No reference is updated from a claimed match.
+
+A sequence holds at most 26 positions 240 ms apart. The replay reports actual timing, past support, current availability and the current decision. Position and retention are diagnostics. The comparison uses the same measured rows for current-only scoring and simple reset. This is prerecorded replay, with no validated webcam operating point. See [the experiment and its counterexamples](RESEARCH.md).
+
+## Optional quantum comparison
+
+The [simulation](../research/phase8/quantum.py) normalizes the three unit SFace references' sum and the current observation. The two real unit vectors **a**, **b** each have 128 entries. Seven data qubits and one auxiliary qubit suffice for the ideal branch calculation. After the auxiliary Hadamard, the zero branch is (**a** + **b**) / 2. Its squared norm p gives 2p − 1 = **a** · **b**. The finite-shot estimator has standard error 2√(p(1−p)/n). At fixed p, quadrupling shots halves the error scale.
+
+The [standalone arithmetic control](../research/reassessment/overlap_check.py) uses fabricated 512-dimensional vectors, equivalent to nine data qubits plus one auxiliary. Neither calculation loads FaceNet identities into hardware. State preparation, hardware noise and speedup are outside the experiment. Finite precision alone can move a value across a threshold. Only the classical verifier decides login.

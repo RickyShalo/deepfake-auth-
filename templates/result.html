@@ -1,14 +1,61 @@
 {% extends "base.html" %}
 {% block title %}{{ title }} result{% endblock %}
 {% block content %}
-<h1>{{ title }} result</h1>
-<p>{{ detector_label }} · Research prototype</p>
-<section class="card {{ 'success' if outcome.passed else 'failure' }}">
-    <h2>{{ 'Success' if outcome.passed else 'Failed' }}</h2>
-    <ul>{% for message in outcome.messages %}<li>{{ message }}</li>{% endfor %}</ul>
-    {% if trial_id %}<p>Local trial ID <code>{{ trial_id }}</code></p>{% endif %}
-</section>
-{% if route == 'challenge' %}<p><a href="{{ url_for('liveness') }}">Start a new live login</a></p>{% endif %}
-{% if trial_station %}<p><a href="{{ url_for('trial_station') }}">Return to the trial checklist</a></p>{% endif %}
-<p><a href="{{ url_for('index') }}">Back to home</a></p>
+<article class="report card">
+    <div class="verdict {{ 'success' if outcome.passed else 'failure' }}">
+        <svg class="stamp icon" viewBox="0 0 24 24" aria-hidden="true">
+            {% if outcome.passed %}<path d="m5 12 5 5 9-10"/>{% else %}<path d="M12 5v9m0 4v.5"/>{% endif %}
+        </svg>
+        <div>
+            <p class="eyebrow">{{ title }}</p>
+            <h1>
+                {% if route == 'enroll' %}{{ 'Enrollment complete' if outcome.passed else 'Enrollment unsuccessful' }}
+                {% elif route == 'photo' %}{{ 'Photo test passed' if outcome.passed else 'Photo test failed' }}
+                {% else %}{{ 'Login approved' if outcome.passed else 'Login denied' }}{% endif %}
+            </h1>
+            {% if evidence %}<p>{{ evidence.summary }}</p>{% endif %}
+            {% if recording_error %}
+            <p role="alert">Local trial recording could not be confirmed. Check private storage before counting this attempt.</p>
+            {% endif %}
+        </div>
+    </div>
+    <div class="report-body">
+        <div class="actions next-actions">
+            {% if route == 'challenge' or (route == 'enroll' and outcome.passed) %}
+            <form method="post" action="{{ url_for('liveness') }}" autocomplete="off">
+                <input type="hidden" name="name" value="{{ retry_alias }}">
+                <button>{{ 'Continue to live login' if route == 'enroll' else 'New live attempt' if outcome.passed else 'Try live login again' }} →</button>
+            </form>
+            {% elif route == 'photo' %}
+            <a class="action" href="{{ url_for('index', _anchor='photo-login') }}">Test another photo</a>
+            {% endif %}
+            <a class="action {{ 'secondary' if route != 'enroll' or outcome.passed }}" href="{{ url_for('index') }}">{{ 'Try enrollment again' if route == 'enroll' and not outcome.passed else 'Back to home' }}</a>
+        </div>
+        {% if evidence and evidence.checks %}
+        <h2>What the verifier checked</h2>
+        <dl class="checks">
+            {% for check in evidence.checks %}
+            <div class="check {{ check.state }}">
+                <dt>{{ 'Head movement' if check.group == 'Response' and route == 'challenge' else check.label }}</dt>
+                <dd class="state">{{ check.status }}</dd>
+                <dd class="explanation">
+                    {% if check.value %}<strong>{{ check.value }}</strong>{% endif %}
+                    {% if check.requirement %}<span>{{ check.requirement }}</span>{% endif %}
+                    {% if check.detail %}<span class="detail">{{ check.detail }}</span>{% endif %}
+                </dd>
+            </div>
+            {% endfor %}
+        </dl>
+        <p class="hint">Screening can miss synthetic images or flag real ones. Scores do not give the probability that a login is genuine.
+            {% if route == 'photo' %}This test has no liveness challenge.{% elif route == 'challenge' %}A matching movement alone cannot establish live presence.{% endif %}
+        </p>
+        {% endif %}
+        <details class="transcript" {% if not evidence %}open{% endif %}>
+            <summary>Verifier messages</summary>
+            <ul>{% for message in outcome.messages %}<li>{{ message }}</li>{% endfor %}</ul>
+        </details>
+        {% if trial_id %}<p>Local trial ID <code>{{ trial_id }}</code></p>{% endif %}
+
+    </div>
+</article>
 {% endblock %}

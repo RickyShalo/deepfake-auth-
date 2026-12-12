@@ -44,6 +44,8 @@ def file():
 
 class Gates(unittest.TestCase):
     def setUp(self):
+        # Another test may have imported the app before this fixture set its environment.
+        self.enterContext(patch.object(verify, "ENROLL_DIR", folder))
         self.stack = ExitStack()
         self.addCleanup(self.stack.close)
         self.path = folder / "example.pt"
@@ -168,6 +170,9 @@ class Gates(unittest.TestCase):
             self.assertFalse(verify.tilt_matches(0, -sign * 12, direction))
         points = np.array([[2, 2], [6, 2], [5, 3]])
         self.assertEqual(head_yaw(points), .25)
+        # Turning the image in its plane must preserve eye-relative displacement.
+        rotation = np.array([[.8, -.6], [.6, .8]])
+        self.assertAlmostEqual(head_yaw(points @ rotation.T + [8, 3]), .25)
         with self.assertRaises(ValueError):
             head_yaw(np.zeros((3, 2)))
 
@@ -183,6 +188,8 @@ class Gates(unittest.TestCase):
 
 class Routes(unittest.TestCase):
     def setUp(self):
+        self.enterContext(patch.object(enroll, "ENROLL_DIR", folder))
+        self.enterContext(patch.object(verify, "ENROLL_DIR", folder))
         self.client = web.app.test_client()
         self.stack = ExitStack()
         self.addCleanup(self.stack.close)
@@ -251,6 +258,19 @@ class Routes(unittest.TestCase):
         if os.name == "posix":
             self.assertEqual(path.stat().st_mode & 0o777, 0o600)
         self.assertTrue(torch.equal(verify.load_template(path), ONE))
+
+    def test_alias_handoff_is_one_form_only(self):
+        client = web.app.test_client()
+        with patch.object(web, "enroll_outcome", return_value=Outcome("enrolled", ["Enrolled."])):
+            enrolled = client.post("/enroll", data={"name": "demo42"})
+        self.assertIn('action="/liveness"', enrolled.text)
+        self.assertIn('name="name" value="demo42"', enrolled.text)
+        self.assertNotIn("demo42", enrolled.headers.get("Set-Cookie", ""))
+        handoff = client.post("/liveness", data={"name": "demo42"})
+        self.assertTrue(handoff.cache_control.no_store)
+        self.assertIn('value="demo42"', handoff.text)
+        self.assertNotIn("demo42", client.get("/liveness").text)
+        self.assertNotIn('value=""><script>', client.post("/liveness", data={"name": '"><script>'}).text)
 
     def test_rendered_forms(self):
         class Fields(HTMLParser):

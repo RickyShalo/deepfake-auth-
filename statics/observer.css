@@ -1,0 +1,46 @@
+#consent-label { color: white; margin: 1rem 0 0; text-align: left; max-width: 24rem; }
+#progress { width: 90%; margin-top: 1rem; height: .62rem; accent-color: var(--mint); }
+#setup .viewfinder { padding: 1.25rem; }
+#setup .placeholder { height: clamp(10rem, 30vh, 17rem); }
+#setup .scan { max-height: 21vh; }
+#setup #status, #setup .actions { margin-top: .9rem; }
+#replay h2 { font-size: 1.35rem; }
+#replay h3 { margin: 0 0 .4rem; color: var(--ink); font-size: 1rem; }
+#replay button { padding: .5rem 1rem; min-height: 2.6rem; }
+#current.matched { color: #00754b; }
+#current.different { color: #92390e; }
+.play-controls { display: flex; gap: .5rem; }
+.comparison { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 1rem; }
+
+.research video { max-height: 36vh; }
+.research .row { display: flex; gap: .75rem; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+.research .answers { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: .8rem; margin: .9rem 0; }
+.answers > div { padding: 1rem; color: var(--pine); font-weight: 550; background: #fff; }
+.answers strong { display: block; font-size: clamp(1.4rem, 3vw, 2.1rem); font-variant-numeric: tabular-nums; }
+#experiment .answers > div { background: #edf7f4; border-radius: .6rem; padding: .65rem; }
+.research details, .research .track { padding: .95rem 1.2rem; margin-top: .55rem; }
+.research summary { font-size: 1.16rem; }
+.research details[open] summary { margin-bottom: .8rem; }
+.research .bottom { margin-top: 1rem; }
+#ticks { margin-top: .9rem; display: flex; gap: .27rem; }
+#ticks span { cursor: pointer; flex: 1; min-width: 0; line-height: 1.9; border-radius: .3rem; text-align: center; font-weight: 750; background: #e8eceb; }
+#ticks .yes { background: #116353; color: white; }
+#ticks .no { background: #ffdfb2; color: #643e10; }
+#ticks .here { outline: 3px solid #1a64ca; outline-offset: 1px; }
+#timeline { padding: 0; min-height: 2.25rem; accent-color: var(--pine); }
+.research .track button, .research details button { padding-block: .47rem; min-height: 2.55rem; }
+#experiment .row { margin-top: .55rem; }
+#experiment label { margin: 0; font-size: inherit; }
+#shots { width: auto; min-height: 2.5rem; }
+.scale { position: relative; margin: 1.15rem .25rem 0; background: #e6edec; height: 1.2rem; border-radius: 6px; }
+.scale > * { position: absolute; height: 100%; background: #92d4bf; }
+.scale i { width: 4px; background: #064e43; transform: translateX(-50%); height: 150%; top: -25%; }
+.scale #estimate { height: 78%; top: 11%; background: #de6100; width: 9px; border-radius: 6px; }
+@media (max-width: 720px) {
+    .comparison, .research .answers { grid-template-columns: 1fr; }
+    .answers > div { padding: .65rem; display: flex; justify-content: space-between; align-items: center; gap: .4rem; flex-wrap: wrap; }
+    .answers strong { font-size: 1.15rem; }
+    .research .answers { gap: .35rem; }
+    #setup .placeholder { height: 9.5rem; }
+    #ticks { gap: 2px; font-size: .72rem; }
+}

@@ -9,7 +9,9 @@ from collections import Counter, defaultdict, deque
 from pathlib import Path
 from zipfile import ZipFile
 
-from acquire_dataset import DATASET, REVISION, OFFICIAL_SHA256
+REVISION = '1f99c8e831601e3a300dd3de670df23384a9be6c'
+DATASET = 'xhlulu/140k-real-and-fake-faces'
+OFFICIAL_SHA256 = 'ddaec55d781628e9f356543aa05c4946c3e6670b9232998b538579332ce6929f'
 
 import pyarrow.parquet as pq
 

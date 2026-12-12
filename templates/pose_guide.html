@@ -1,0 +1,35 @@
+<div class="monitor" id="screen">
+    <video id="{{ 'enroll-video' if enrollment else 'preview' }}" muted playsinline autoplay hidden
+           aria-label="Unmirrored camera preview"></video>
+    <div class="placeholder">
+        <img class="scan" src="{{ url_for('static', filename='scan.svg') }}" alt="" width="340" height="218">
+        <span id="camera-state">Camera off</span>
+    </div>
+    <div id="pose-overlay" hidden aria-hidden="true">
+        <svg id="pose-map" preserveAspectRatio="xMidYMid meet">
+            <g id="pose-frame">
+                <g id="pose-head">
+                    <path class="outline" d="M-72 0C-76-65-43-91 0-91S76-65 72 0C71 52 33 100 0 100S-71 52-72 0Z"/>
+                    <path d="M-72-4Q-88-12-78 20Q-75 30-67 30 M72-4Q88-12 78 20Q75 30 67 30"/>
+                    <g id="pose-features">
+                        <path d="M-45 0Q-30-12-15 0 M15 0Q30-12 45 0 M-15 57Q0 62 15 57"/>
+                        <path id="pose-nose" d="M0 9V32H-7"/>
+                    </g>
+                    <path class="eye-target" d="M-61 0H61"/>
+                </g>
+            </g>
+            <g id="pose-eyes" visibility="hidden">
+                <path d="M-30 0H30"/>
+                <circle cx="-30" r="4"/><circle cx="30" r="4"/>
+            </g>
+        </svg>
+    </div>
+</div>
+<div id="pose-readout" hidden>
+    <span id="pose-cue" role="status"></span>
+    <span id="pose-value"></span>
+</div>
+<label class="choice pose-option" hidden>
+    <input id="pose-enabled" type="checkbox" autocomplete="off" checked>
+    <span>Live guide <small>Checks small previews on this computer. No guide images saved.</small></span>
+</label>
