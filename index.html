@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block scripts %}<script defer src="{{ url_for('static', filename='enroll_camera.js') }}"></script>{% endblock %}
+{% block content %}
+<h1>Deepfake-aware face login</h1>
+<p>{{ detector_label }} screens images. FaceNet compares identity. Research prototype.</p>
+<section class="card live">
+    <h2>Live login</h2>
+    <p>Use your enrolled alias and follow a randomized camera challenge.</p>
+    <a class="action" href="{{ url_for('liveness') }}">Open live camera login</a>
+</section>
+{% if trial_station %}<p><a href="{{ url_for('trial_station') }}">Private trial checklist</a></p>{% endif %}
+<div class="cards">
+    {% if not (trial_station and request.args.get("kind") == "genuine") %}
+    <section class="card">
+        <h2>Enroll a face</h2>
+        <p>Choose {{ min_photos }} or more distinct, clear photos with one face per photo.</p>
+        <form action="{{ url_for('enroll') }}" method="post" enctype="multipart/form-data">
+            <label for="enroll-name">New alias</label><input id="enroll-name" name="name" required>
+            <label for="photos">Enrollment photos</label><input id="photos" type="file" name="photos" accept="image/*" multiple required data-min="{{ min_photos }}">
+            <p>Or capture them now with the webcam:</p>
+            <button type="button" id="enroll-camera" class="secondary">Use camera</button>
+            <video id="enroll-preview" aria-label="Enrollment camera preview" muted playsinline autoplay hidden></video>
+            <button type="button" id="enroll-snap" hidden>Capture photo 1</button>
+            <button type="button" id="enroll-stop" class="secondary" hidden>Stop camera</button>
+            <p id="enroll-status" role="status" aria-live="polite"></p>
+            <div id="enroll-thumbs" class="thumbs"></div>
+            <label><input type="checkbox" name="trial" value="genuine"> Record this consented enrollment trial locally</label>
+            <button>Enroll</button>
+        </form>
+    </section>
+    {% endif %}
+    <section class="card">
+        <h2 id="photo-login">Photo login · testing only</h2>
+        <p>Checks one photo against the enrolled face. This test has no liveness challenge.</p>
+        <form action="{{ url_for('verify') }}" method="post" enctype="multipart/form-data">
+            <label for="photo-name">Enrolled alias</label><input id="photo-name" name="name" required>
+            <label for="photo">Test photo</label><input id="photo" type="file" name="photo" accept="image/*" required>
+            {% include "trial_kind.html" %}
+            <button>Test photo login</button>
+        </form>
+    </section>
+</div>
+{% endblock %}

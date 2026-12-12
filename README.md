@@ -1,28 +1,77 @@
 # Deepfake Auth
 
-Deepfake Auth is a local Flask research prototype for face login. Community Forensics screens the whole image, MTCNN locates the face, and FaceNet compares it with the enrolled template. Live login adds a randomized head-tilt challenge. Original project by Jaedon, Raphael and Michael. [Functional Prototype submission and model citations](docs/SUBMISSION.md) · [42-second demo](demo/experimental-milestone.mp4)
+A local Flask web app for face login that rejects deepfakes and replayed photos. It was built for DSC 4354 Project 3 by Jaedon, Raphael and Michael.
+
+**Pipeline:** browser camera or upload → **MTCNN** finds exactly one face → **Community Forensics** checks whether the whole image is AI-generated → **FaceNet** compares the face with the enrolled template → a **random head-movement challenge** confirms a live person. Every gate shows its score and threshold on the result page.
+
+[Attack evaluation](docs/ATTACKS.md) · [Live demo runbook](docs/DEMO.md) · [Architecture](docs/ARCHITECTURE.md) · [Models](docs/MODELS.md) · [Limitations](docs/LIMITATIONS.md)
 
 ## Install and run
 
-Use Python 3.11 in a fresh checkout. On macOS or Linux, run `python3.11 -m venv .venv` and `source .venv/bin/activate`. In Windows Command Prompt, run `py -3.11 -m venv .venv` and `.venv\Scripts\activate.bat`.
-
-Run the same four commands in the activated environment on all three systems.
+Use **Python 3.11** in a fresh checkout.
 
 ```sh
+python3.11 -m venv .venv
+source .venv/bin/activate            # Windows: .venv\Scripts\activate.bat
 python -m pip install -r requirements.txt
-python setup.py --models
-python setup.py --check
+python setup.py --models             # downloads 4 public model files, verifies SHA-256
+python setup.py --check              # confirms everything loads offline
 python app.py
 ```
 
-For the CPU-only PyTorch builds tested on Windows and x86-64 Linux, use the [optional CPU wheel command](docs/PLATFORMS.md) before the pip install. The first two setup commands download packages and four public model files. The model step verifies SHA-256 and reuses valid files. The application subsequently runs offline and defaults to CPU. For this project's private workstation, use the [isolated acquisition and offline installation procedure](docs/MODELS.md#offline-installation-on-apple-silicon). [Platform test results](docs/PLATFORMS.md)
+Open **http://127.0.0.1:5000/**. The app runs offline and on CPU after setup. For CPU-only PyTorch wheels on Windows or Linux, see [Platforms](docs/PLATFORMS.md). The camera works only on `localhost` or HTTPS.
 
-Open `http://127.0.0.1:5000/`. Enroll an alias with at least three distinct photographs, then choose **Open live camera login**. **Photo login · testing only** checks one image without liveness. The published demonstration plays directly. Recreating its exact scores requires the original private enrollment and probe images. [Architecture](docs/ARCHITECTURE.md) · [Privacy](docs/SECURITY.md) · [Trial workflow](docs/PHYSICAL_TRIALS.md)
+## Use it
 
-## Verified results
+1. **Enroll.** Type a new alias and either upload 3 or more clear photos or press **Use camera** and capture them. Each photo must pass the deepfake screen. The FaceNet embeddings are averaged into one 512-d template saved to `enrollments/<alias>.pt`.
+2. **Live login.** Choose **Open live camera login**, capture a starting frame, follow the random left/right prompt and capture again. Both frames must pass every gate.
+3. **Photo login · testing only.** Checks one uploaded image without liveness. Use it to test the detector and identity gates directly.
 
-The combined code accepted a separate archived probe (raw logit −5.862835, cosine 0.8055) and screened out three fixed StyleGAN images. A different generated portrait passed the detector and failed identity matching. All 20 archived functional transactions reproduced their decisions, scores and displayed messages. [Integration results](docs/INTEGRATION.md)
+## Models and thresholds
 
-The detector flagged 26/989 real images on the independent external set (2.63%). At JPEG quality 80 it missed 209/500 synthetic diagnostic images. Physical presentation evidence is reported privately. The prototype has no production security validation. [Benchmark comparison](docs/IMPLEMENTATION_COMPARISON.md) · [Corruption study](docs/ROBUSTNESS.md) · [Limitations](docs/LIMITATIONS.md)
+| Gate | Model | Input | Decision |
+|---|---|---|---|
+| Face | MTCNN (Zhang et al. 2016) | Full frame | Exactly one face at confidence ≥ 0.95 |
+| Deepfake screen | Community Forensics ViT-S (Park & Owens, CVPR 2025), trained on 2.7M images from 4,803 generators | Whole RGB frame → 384×384 crop, CLIP normalization | Reject at raw logit **≥ 5.499** (fixed for 1% real false positives on calibration data) |
+| Identity | FaceNet InceptionResnetV1, VGGFace2 weights | 160×160 aligned face → 512-d embedding | Cosine to template **≥ 0.60** |
+| Liveness (default: head tilt, `roll`) | MTCNN eye landmarks | Two frames bound to a one-use, 45 s challenge | Start within ±10° and tilt ≥ 12° toward the prompt |
+| Liveness (optional turn, `yaw`) | MTCNN eye and nose landmarks | Same | Start within ±0.15, turn ≥ 0.25 toward the prompt |
 
-[Dataset provenance](docs/DATASETS.md) · [Evaluation methods](docs/METHODOLOGY.md) · [Historical baseline](docs/RESULTS.md) · [Research references](docs/references.md) · [Changelog](docs/CHANGELOG.md)
+Settings (set before launch): `DFA_CHALLENGE_MODE=roll|yaw`, `DFA_CROSS_FRAME_IDENTITY=0|1`, `DFA_DETECTOR=community|incumbent`, `DFA_ENROLL_DIR=<folder>`, `DFA_DEVICE=cpu|mps|cuda|auto`.
+
+## Attack results (Part 3)
+
+| Attack | Result |
+|---|---|
+| Same 64 fakes, unmodified | Caught 64 / 64. 1 / 64 real faces flagged |
+| StyleGAN deepfakes, as generated | Caught 9,964 / 10,000. All 3 in-app probes rejected |
+| Unseen diffusion generators | Caught 877 / 985 (11% missed) |
+| Deepfake re-saved as JPEG q60 / re-photographed off a screen | **Missed 62 / 64 and 64 / 64.** Compression erases the generator traces |
+| Real photo held still / two-photo slideshow | Rejected by liveness (8 / 8) |
+| Real photo rotated toward the prompt (roll) | **Passed 5 / 8 angles,** a known bypass |
+| Same rotation against yaw, after our eye-line fix | Rejected 12 / 12 flat-photo manipulations |
+| Real images flagged as fake | 26 / 989 (2.63%) |
+
+Full table, failure analysis and reproduction commands are in [docs/ATTACKS.md](docs/ATTACKS.md). Run the suite against your own enrolled user with `python research/attacks/run_attacks.py --help`.
+
+## Repository layout
+
+```
+app.py              Flask routes: enroll, photo login, live challenge
+verify.py           One authentication path for all gates
+enroll.py           Template creation
+face_utils.py       MTCNN, FaceNet, roll and yaw measures
+detector_runtime.py Community Forensics loader, digest checks, threshold
+templates/, statics/ Web interface and camera controllers
+research/attacks/   Part 3 attack scripts
+results/            Benchmark, robustness and attack outputs (scores only)
+docs/               Methods, models, attacks, demo, limitations
+```
+
+## Privacy
+
+No raw biometric data is in this repository. `enrollments/`, `attacks/`, `samples/`, `.runtime/` and `results/private-trials/` are git-ignored. Templates are written with owner-only permissions. Trial logs keep scores only, never names or images. Delete `enrollments/` to remove all enrolled users. [Security notes](docs/SECURITY.md)
+
+## Limitations
+
+This is a research prototype, not production authentication. The detector is weak against compressed or recaptured images, two-frame liveness can be beaten by an adaptive video replay, and there is no dedicated presentation-attack model. The presentation also describes a next version using YuNet + SFace, tested separately on recordings. That version is not part of this repository: the app here runs MTCNN + FaceNet. [Details](docs/LIMITATIONS.md) · [Changelog](docs/CHANGELOG.md) · [References](docs/references.md)

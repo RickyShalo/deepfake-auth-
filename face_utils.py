@@ -69,11 +69,15 @@ def face_observation(image, *, yaw=False):
 
 def head_yaw(points):
     # Positive displacement in the raw image corresponds to the subject's left.
+    # Measured along the eye line, so rotating a flat photo in its own plane adds no "turn".
     left, right, nose = points[:3]
-    distance = hypot(float(right[0] - left[0]), float(right[1] - left[1]))
+    ex, ey = float(right[0] - left[0]), float(right[1] - left[1])
+    distance = hypot(ex, ey)
     if not isfinite(distance) or distance < 1:
         raise ValueError("eye spacing is too small to measure a head turn")
-    value = (float(nose[0]) - (float(left[0]) + float(right[0])) / 2) / distance
+    nx = float(nose[0]) - (float(left[0]) + float(right[0])) / 2
+    ny = float(nose[1]) - (float(left[1]) + float(right[1])) / 2
+    value = (nx * ex + ny * ey) / distance ** 2
     if not isfinite(value):
         raise ValueError("could not measure a head turn")
     return value
